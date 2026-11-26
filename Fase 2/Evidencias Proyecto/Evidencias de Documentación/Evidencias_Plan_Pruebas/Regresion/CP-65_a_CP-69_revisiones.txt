@@ -1,0 +1,20 @@
+PreVet · Plan de pruebas funcionales · Regresión de las revisiones técnicas (CP-65 a CP-69)
+Ejecutado el 23-11-2026, con los defectos D-01, D-02 y D-03 corregidos, sobre una copia local nueva de la base de Supabase.
+
+CP-65 · RNF-03 · Sin cambios: contraseñas guardadas solo como hash pbkdf2_sha256; ninguna legible.
+CP-66 · RNF-02 · Sin cambios: el .env no está versionado.
+CP-67 · RNF-07 · Sin cambios: la base rechaza dos citas del mismo profesional a la misma hora (restricción UNIQUE).
+
+CP-68 · RNF-11 · Consultas por pantalla después de corregir D-03
+  Pantalla                               Antes   Con 10 citas más
+  /riesgo/                                  12      12
+  /citas/llamadas/?fecha=2026-11-27         12      12
+  /citas/hoy/                               21      21
+  /citas/                                   10      10
+  En la 1ª ejecución: /riesgo/ 42 -> 52 y /citas/llamadas/ 13 -> 23. Ahora el número no crece con las citas.
+
+CP-69 · RNF-13 · Pruebas automáticas
+  python manage.py test
+  Ran 429 tests in 124.1s
+  OK
+  (5 pruebas nuevas: 3 por los defectos corregidos y 2 por los mensajes de contraseña. Las de los defectos fallan con el código antiguo y pasan con el corregido.)

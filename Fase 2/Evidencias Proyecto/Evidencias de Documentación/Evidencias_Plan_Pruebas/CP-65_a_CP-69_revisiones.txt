@@ -1,0 +1,36 @@
+PreVet · Plan de pruebas funcionales · Registro de las revisiones técnicas (CP-65 a CP-69)
+Ejecutado el 23-11-2026 sobre la copia local de la base de Supabase.
+
+CP-65 · RNF-03 · Contraseñas cifradas
+  Cuenta valeria.prueba (creada en CP-08): algoritmo pbkdf2_sha256, 88 caracteres; ¿contiene la contraseña escrita? no.
+  Cuentas: 22 en total; 7 con hash pbkdf2_sha256; 15 de los datos de demostración sin contraseña (no pueden iniciar sesión).
+  Contraseñas legibles: 0.
+
+CP-66 · RNF-02 · Credenciales fuera del repositorio
+  git ls-files: el único archivo .env versionado es sistema/.env.example, con DB_PASSWORD vacío.
+  .gitignore (raíz): .env   ·   sistema/.gitignore: .env*
+
+CP-67 · RNF-07 · La base impide dos citas del mismo profesional a la misma hora
+  Intento de guardar directamente una segunda cita para Paz Herrera el 25-11-2026 a las 10:00:
+  IntegrityError: UNIQUE constraint failed: citas_cita.veterinario_id, citas_cita.fecha, citas_cita.hora
+
+CP-68 · RNF-11 · Consultas por pantalla (copia local)
+  /citas/hoy/                             22 consultas   24 ms
+  /citas/                                 10 consultas   11 ms
+  /citas/llamadas/?fecha=2026-11-24       13 consultas   13 ms
+  /indicadores/                            9 consultas   20 ms
+  /riesgo/                                42 consultas   23 ms
+  /mascotas/11/                           17 consultas   14 ms
+  /mi-prevet/                             12 consultas   17 ms
+  Con 10 citas más el 27-11-2026:
+    /riesgo/                              42 -> 52 consultas  (crece una por cita: D-03)
+    /citas/llamadas/                      13 -> 23 consultas  (crece una por cita: D-03)
+    /citas/hoy/                           22 -> 22 consultas
+    /citas/                               10 -> 10 consultas
+  Causa: 31 de las 42 consultas de /riesgo/ son a la tabla de plantillas de mensajes (una por cita).
+  Tiempo de respuesta en Vercel (https://prevet-delta.vercel.app): página pública 1,89 s (primera carga), /login/ 0,44 s.
+
+CP-69 · RNF-13 · Pruebas automáticas
+  python manage.py test
+  Ran 424 tests in 123.769s
+  OK
