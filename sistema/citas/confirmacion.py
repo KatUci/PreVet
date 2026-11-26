@@ -68,7 +68,7 @@ def llamadas(request):
     from django.shortcuts import render
 
     from .calendario import _enlace_whatsapp
-    from .contacto import guion_llamada
+    from .contacto import guion_llamada, textos_plantillas
     from .seguimiento import pendientes
     from .riesgo import estadisticas, puntuar
 
@@ -88,10 +88,11 @@ def llamadas(request):
     filas = []
     if citas:
         stats = estadisticas()
+        textos = textos_plantillas()     # una sola consulta para todos los mensajes
         for cita in citas:
             puntaje, nivel, accion, detalle = puntuar(cita, stats)
             filas.append({'cita': cita, 'puntaje': puntaje, 'nivel': nivel, 'accion': accion,
-                          'detalle': detalle, 'whatsapp': _enlace_whatsapp(cita, nivel),
+                          'detalle': detalle, 'whatsapp': _enlace_whatsapp(cita, nivel, textos),
                           'guion': guion_llamada(cita, nivel, stats)})
     # Primero las de mayor riesgo; a igual riesgo, la que es más temprano.
     filas.sort(key=lambda f: (-f['puntaje'], f['cita'].hora))

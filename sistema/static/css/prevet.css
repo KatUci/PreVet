@@ -945,8 +945,11 @@ table tbody tr:hover { background: var(--hover); }
     .topbar { flex-direction: column; align-items: flex-start; gap: .8rem; }
     .topbar h1 { font-size: 1.15rem; }
     .topbar .sub { font-size: .8rem; }
-    .topbar > div:last-child { width: 100%; }
-    .topbar .btn { width: 100%; justify-content: center; }
+    /* Los botones bajan a otra línea cuando no caben; si no, la fila
+       queda más ancha que el celular y toda la página se corre de lado. */
+    .topbar > div:last-child { width: 100%; flex-wrap: wrap; }
+    .topbar .fecha-hoy { width: 100%; }
+    .topbar .btn { flex: 1 1 auto; justify-content: center; }
 
     .card-titulo { flex-direction: column; align-items: flex-start; gap: .7rem; }
     .card-titulo form { width: 100%; }

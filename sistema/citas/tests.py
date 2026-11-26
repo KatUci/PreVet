@@ -165,6 +165,27 @@ class PuntuarTest(BaseCitas):
     def test_los_umbrales_estan_ordenados(self):
         self.assertGreater(riesgo.UMBRAL_ALTO, riesgo.UMBRAL_MEDIO)
 
+    def test_un_dia_con_pocas_citas_no_cambia_el_riesgo_de_las_demas(self):
+        """Defecto D-02: una sola falta en un día casi sin citas no debe bajar el riesgo de todas.
+
+        Antes, ese día quedaba con 100 % de faltas (1 de 1), pasaba a ser el
+        "peor día" y todas las demás citas bajaban de nivel.
+        """
+        # Historial normal: 12 citas el mismo día de la semana, 3 faltas (25 %).
+        for i in range(12):
+            self.crear_cita(estado='no_asistio' if i < 3 else 'completada', dias=-7)
+        pendiente = self.crear_cita(dias=7)
+        antes = riesgo.puntuar(pendiente, riesgo.estadisticas())[0]
+
+        # Otro tutor falta a la única cita de otro día de la semana.
+        otro = Cliente.objects.create(rut='16890342-1', nombres='Matías', apellidos='Silva')
+        kira = Mascota.objects.create(nombre='Kira', especie=self.especie, sexo='hembra')
+        Tenencia.objects.create(cliente=otro, mascota=kira, es_principal=True)
+        self.crear_cita(estado='no_asistio', dias=-1, mascota=kira)
+
+        despues = riesgo.puntuar(pendiente, riesgo.estadisticas())[0]
+        self.assertEqual(despues, antes)
+
 
 class VistasCitasTest(BaseCitas):
     """La pantalla de citas y la acción de registrar una inasistencia."""
@@ -1138,6 +1159,19 @@ class ListaLlamadasTest(BaseCitas):
         from django.contrib.auth.models import Group
         self.tutor.groups.set([Group.objects.get(name='Veterinarios')])
         self.assertEqual(self.client.get('/citas/llamadas/').status_code, 403)
+
+    def test_no_hace_una_consulta_por_cada_cita(self):
+        """RNF-11 (defecto D-03): con más citas, la pantalla no hace más consultas a la base."""
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        self.crear_cita(dias=1)
+        with CaptureQueriesContext(connection) as con_una:
+            self.client.get('/citas/llamadas/')
+        for _ in range(5):
+            self.crear_cita(dias=1)
+        with CaptureQueriesContext(connection) as con_seis:
+            self.client.get('/citas/llamadas/')
+        self.assertEqual(len(con_seis), len(con_una))
 
 
 class RecepcionLogueada(BaseCitas):

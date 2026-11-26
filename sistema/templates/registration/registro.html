@@ -18,6 +18,8 @@
             Crea tu cuenta de <b>Mi PreVet</b> para ver tus citas y mantener al día los datos de tus mascotas.
             Si ya te atiendes en la clínica, usa el mismo correo o teléfono que diste en recepción.
         </p>
+        <p class="nota-vista">Esta cuenta es la <b>vista del cliente</b>. La gestión de la clínica (agenda, riesgo de cada cita
+            y pérdidas en pesos) es solo para el equipo de la clínica.</p>
 
         {% for error in form.non_field_errors %}<div class="error">{{ error }}</div>{% endfor %}
 
@@ -29,7 +31,9 @@
                 <div class="campo-reg{% if campo.errors %} con-error{% endif %}">
                     <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
                     {{ campo }}
+                    {% if campo.help_text %}<span class="campo-ayuda">{{ campo.help_text }}</span>{% endif %}
                     {% for e in campo.errors %}<span class="campo-error">{{ e }}</span>{% endfor %}
+                    {% if campo.name == 'password1' and form.is_bound %}{% if form.errors %}<span class="campo-ayuda aviso-clave">Por seguridad borramos la contraseña: vuelve a escribirla en los dos campos.</span>{% endif %}{% endif %}
                 </div>
                 {% endif %}
                 {% endfor %}

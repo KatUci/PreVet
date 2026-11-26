@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load pesos %}
+
+{% block titulo %}Suscripción{% endblock %}
+{% block migas %}<a href="/">Inicio</a><span class="sep">›</span><span>Administración</span><span class="sep">›</span><span>Suscripción</span>{% endblock %}
+{% block encabezado %}Suscripción a PreVet{% endblock %}
+{% block subtitulo %}{{ s.plan }} · {{ s.precio_mensual|pesos }} al mes por clínica{% endblock %}
+
+{% block contenido %}
+{% with e=s.estado %}
+<div class="metricas">
+    <div class="metrica">
+        <div class="metrica-ico {% if e == 'vencida' %}ico-ambar{% elif e == 'activa' %}ico-verde{% else %}ico-azul{% endif %}"><svg><use href="#i-check"/></svg></div>
+        <div>
+            <div class="metrica-num" style="font-size:1.35rem">{{ s.get_estado_display }}</div>
+            <div class="metrica-lbl">Estado de la suscripción</div>
+        </div>
+    </div>
+    <div class="metrica">
+        <div class="metrica-ico ico-violet"><svg><use href="#i-calendario"/></svg></div>
+        <div>
+            <div class="metrica-num">{% if e == 'vencida' %}0{% else %}{{ s.dias_restantes }}{% endif %}</div>
+            <div class="metrica-lbl">{% if e == 'prueba' %}días de prueba gratis{% elif e == 'activa' %}días pagados que quedan{% else %}días: está en solo lectura{% endif %}</div>
+        </div>
+    </div>
+    <div class="metrica">
+        <div class="metrica-ico ico-azul"><svg><use href="#i-reloj"/></svg></div>
+        <div>
+            <div class="metrica-num" style="font-size:1.35rem">{{ s.vence|date:"d-m-Y" }}</div>
+            <div class="metrica-lbl">{% if e == 'vencida' %}venció ese día{% else %}queda en solo lectura si no se paga{% endif %}</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-titulo"><h2>Cómo funciona</h2></div>
+    <ul style="margin:0 0 0 1.1rem; line-height:1.7; color:var(--texto)">
+        <li><b>Prueba gratis de {{ s.dias_prueba }} días</b>, del {{ s.inicio_prueba|date:"d-m-Y" }} al {{ s.ultimo_dia_prueba|date:"d-m-Y" }}.</li>
+        <li>Después, <b>{{ s.precio_mensual|pesos }} al mes</b>. Cada pago agrega un mes, sin perder los días que quedaban.</li>
+        <li>Si no se paga, desde el día siguiente al vencimiento el sistema queda en <b>solo lectura</b>: se puede consultar todo, pero no guardar cambios.</li>
+        <li>Los datos no se borran: se conservan al menos hasta el {{ s.datos_hasta|date:"d-m-Y" }} ({{ dias_conservacion|default:90 }} días después de vencer). Al pagar, PreVet se reactiva al instante.</li>
+    </ul>
+</div>
+
+<div class="card">
+    <div class="card-titulo"><h2>Registrar el pago de un mes</h2></div>
+    <form method="post" class="form-linea" style="display:flex; flex-wrap:wrap; gap:.8rem; align-items:flex-end">
+        {% csrf_token %}
+        <label style="display:flex; flex-direction:column; gap:.3rem; font-size:.85rem; font-weight:600">
+            Medio de pago
+            <select name="medio" required style="padding:.6rem .8rem; border-radius:10px; border:1px solid var(--borde); background:var(--panel); color:var(--texto); font:inherit">
+                {% for valor, texto in medios %}<option value="{{ valor }}">{{ texto }}</option>{% endfor %}
+            </select>
+        </label>
+        <div style="font-size:.9rem; color:var(--gris); padding-bottom:.55rem">Monto: <b style="color:var(--texto)">{{ s.precio_mensual|pesos }}</b></div>
+        <button type="submit" class="btn btn-primario">Registrar pago</button>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-titulo"><h2>Pagos registrados</h2></div>
+    <div class="tabla-wrap">
+        <table>
+            <thead><tr><th>Fecha</th><th>Periodo</th><th>Monto</th><th>Medio</th><th>Registrado por</th></tr></thead>
+            <tbody>
+                {% for p in pagos %}
+                <tr>
+                    <td>{{ p.fecha|date:"d-m-Y H:i" }}</td>
+                    <td>{{ p.desde|date:"d-m-Y" }} al {{ p.hasta|date:"d-m-Y" }}</td>
+                    <td>{{ p.monto|pesos }}</td>
+                    <td>{{ p.get_medio_display }}</td>
+                    <td style="color:var(--gris)">{{ p.registrado_por.get_full_name|default:p.registrado_por.username|default:"—" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" style="color:var(--gris)">Todavía no hay pagos: la clínica está {% if e == 'prueba' %}en su prueba gratis{% else %}sin pagos registrados{% endif %}.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endwith %}
+{% endblock %}

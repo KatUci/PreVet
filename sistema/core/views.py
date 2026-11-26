@@ -2,10 +2,14 @@ from django.conf import settings
 from django.contrib.auth.decorators import login_required, permission_required
 from django.http import HttpResponse
 from django.db.models import Q, Sum
-from django.shortcuts import render
+from django.contrib import messages
+from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from citas.models import Cita
+from usuarios.permisos import solo_administradores
+
+from .models import PagoSuscripcion, Suscripcion
 
 
 def inicio(request):
@@ -155,7 +159,7 @@ def _evaluar_riesgo(g):
     filtrar por nivel, para que las tarjetas muestren el panorama completo.
     """
     from citas.calendario import _enlace_whatsapp
-    from citas.contacto import guion_llamada
+    from citas.contacto import guion_llamada, textos_plantillas
     from citas.riesgo import estadisticas, puntuar
     from citas.views import _filtrar_citas
 
@@ -170,6 +174,7 @@ def _evaluar_riesgo(g):
     filtros['nivel'] = g.get('nivel', '') if g.get('nivel', '') in dict(NIVELES) else ''
 
     stats = estadisticas()
+    textos = textos_plantillas()     # una sola consulta para todos los mensajes
     evaluadas = []
     for cita in citas:
         puntaje, nivel, accion, detalle = puntuar(cita, stats)
@@ -179,7 +184,7 @@ def _evaluar_riesgo(g):
             'nivel': nivel,
             'accion': accion,
             'detalle': detalle,
-            'whatsapp': _enlace_whatsapp(cita, nivel),
+            'whatsapp': _enlace_whatsapp(cita, nivel, textos),
             'guion': guion_llamada(cita, nivel, stats),
         })
 
@@ -509,3 +514,23 @@ def verificacion_google(request):
     """Archivo que pide Google Search Console para comprobar que el sitio es nuestro."""
 
     return HttpResponse('google-site-verification: googlee562d0708513dc3a.html', content_type='text/html')
+
+
+@solo_administradores
+def suscripcion(request):
+    """Estado de la suscripción a PreVet y registro del pago mensual."""
+    s = Suscripcion.objects.first() or Suscripcion.objects.create()
+    if request.method == 'POST':
+        medio = request.POST.get('medio')
+        if medio not in PagoSuscripcion.Medio.values:
+            messages.error(request, 'Elige el medio de pago.')
+        else:
+            pago = s.registrar_pago(s.precio_mensual, request.user, medio)
+            messages.success(request, f'Pago registrado: PreVet queda activo hasta el {pago.hasta:%d-%m-%Y}.')
+        return redirect('suscripcion')
+    return render(request, 'core/suscripcion.html', {
+        'seccion': 'suscripcion',
+        's': s,
+        'pagos': s.pagos.select_related('registrado_por')[:24],
+        'medios': PagoSuscripcion.Medio.choices,
+    })

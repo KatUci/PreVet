@@ -42,6 +42,21 @@ class RegistroTest(TestCase):
         self.assertTrue(respuesta.context['form'].errors['rut'])
         self.assertTrue(respuesta.context['form'].errors['password2'])
 
+    def test_la_contrasena_rechazada_se_explica_en_palabras_simples(self):
+        """La traducción de Django decía «demasiado similar a la de nombre»."""
+        casos = {'valentina1': 'No uses tu nombre', 'Abc12': 'al menos 8 caracteres',
+                 'password123': 'muy común', '84629175': 'solo números'}
+        for clave, mensaje in casos.items():
+            with self.subTest(clave=clave):
+                respuesta = self.client.post('/registro/', datos_registro(
+                    nombres='Valentina', password1=clave, password2=clave))
+                self.assertContains(respuesta, mensaje)
+                self.assertNotContains(respuesta, 'similar a la de')
+                self.assertFalse(User.objects.exists())
+
+    def test_explica_que_contrasena_se_acepta_antes_de_enviar(self):
+        self.assertContains(self.client.get('/registro/'), 'sin tu nombre, tu RUT ni tu correo')
+
     def test_sin_consentimiento_no_se_crea(self):
         datos = datos_registro()
         del datos['consentimiento']

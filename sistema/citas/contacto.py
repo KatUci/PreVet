@@ -78,16 +78,34 @@ VARIABLES = {clave: VARIABLES_CITA for clave in TEXTOS_ORIGINALES}
 VARIABLES['vacuna'] = ['tutor', 'mascota', 'vacuna', 'fecha']
 
 
-def texto_plantilla(clave):
-    """El texto que está usando la clínica: el editado, o si no, el original."""
+def textos_plantillas():
+    """Todos los textos que usa la clínica, con una sola consulta a la base.
+
+    Lo usan las pantallas que arman un mensaje por cada cita (Horas en riesgo,
+    Lista de llamadas, Hoy en la clínica): cargan los textos una vez y los
+    reutilizan, en vez de ir a la base por cada fila (RNF-11, defecto D-03).
+    """
+    from .models import PlantillaMensaje
+    textos = dict(TEXTOS_ORIGINALES)
+    textos.update(PlantillaMensaje.objects.values_list('clave', 'texto'))
+    return textos
+
+
+def texto_plantilla(clave, textos=None):
+    """El texto que está usando la clínica: el editado, o si no, el original.
+
+    Si se reciben los textos ya cargados (textos_plantillas), no consulta la base.
+    """
+    if textos is not None:
+        return textos[clave]
     from .models import PlantillaMensaje
     plantilla = PlantillaMensaje.objects.filter(clave=clave).first()
     return plantilla.texto if plantilla else TEXTOS_ORIGINALES[clave]
 
 
-def armar_mensaje(clave, datos):
+def armar_mensaje(clave, datos, textos=None):
     """Reemplaza cada {variable} de la plantilla por su valor."""
-    texto = texto_plantilla(clave)
+    texto = texto_plantilla(clave, textos)
     for variable, valor in datos.items():
         texto = texto.replace('{' + variable + '}', str(valor))
     return texto
@@ -105,11 +123,11 @@ def datos_de_cita(cita):
     }
 
 
-def mensaje_segun_riesgo(cita, nivel):
+def mensaje_segun_riesgo(cita, nivel, textos=None):
     """El texto del WhatsApp cambia según el riesgo de que el tutor no llegue."""
     if nivel not in ('alto', 'medio'):
         nivel = 'bajo'
-    return armar_mensaje('riesgo_' + nivel, datos_de_cita(cita))
+    return armar_mensaje('riesgo_' + nivel, datos_de_cita(cita), textos)
 
 
 def guion_llamada(cita, nivel, stats):

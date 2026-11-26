@@ -12,7 +12,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from .calendario import _enlace_whatsapp, _veterinarios
-from .contacto import guion_llamada
+from .contacto import guion_llamada, textos_plantillas
 from .forms import BLOQUES, atiende_a
 from .models import Cita, HorarioAtencion, Pago
 
@@ -131,11 +131,12 @@ def panel_dia(request):
         de_manana = list(base.filter(fecha=manana, estado='pendiente').order_by('hora'))
         if de_manana:
             stats = estadisticas()
+            textos = textos_plantillas()     # una sola consulta para todos los mensajes
             for cita in de_manana:
                 puntaje, nivel, accion, _ = puntuar(cita, stats)
                 confirmar.append({'cita': cita, 'puntaje': puntaje, 'nivel': nivel, 'accion': accion,
                                   # El mensaje y el guion cambian según el riesgo (contacto.py).
-                                  'whatsapp': _enlace_whatsapp(cita, nivel),
+                                  'whatsapp': _enlace_whatsapp(cita, nivel, textos),
                                   'guion': guion_llamada(cita, nivel, stats)})
             confirmar.sort(key=lambda c: -c['puntaje'])
 

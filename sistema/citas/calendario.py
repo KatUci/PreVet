@@ -143,16 +143,18 @@ def detalle(request, pk):
     })
 
 
-def _enlace_whatsapp(cita, nivel=None):
+def _enlace_whatsapp(cita, nivel=None, textos=None):
     """Enlace de WhatsApp con el mensaje listo para enviar.
 
     Si se conoce el riesgo de la cita, el mensaje se adapta a él (ver
-    contacto.py); si no, es un recordatorio general.
+    contacto.py); si no, es un recordatorio general. Las pantallas con
+    muchas citas pasan los textos ya cargados para no consultar la base
+    por cada una.
     """
     if nivel:
-        mensaje = mensaje_segun_riesgo(cita, nivel)
+        mensaje = mensaje_segun_riesgo(cita, nivel, textos)
     else:
-        mensaje = armar_mensaje('recordatorio', datos_de_cita(cita))
+        mensaje = armar_mensaje('recordatorio', datos_de_cita(cita), textos)
     return enlace_whatsapp(cita.cliente.telefono, mensaje)
 
 

@@ -128,6 +128,22 @@ class IndicadoresTest(BaseTablero):
         self.assertEqual(general['perdido_txt'], '35.000')
 
 
+class HorasEnRiesgoConsultasTest(BaseTablero):
+    """RNF-11 (defecto D-03): Horas en riesgo no hace una consulta por cada cita."""
+
+    def test_con_mas_citas_no_hace_mas_consultas(self):
+        from django.db import connection
+        from django.test.utils import CaptureQueriesContext
+        self.crear_cita('pendiente', dias=3)
+        with CaptureQueriesContext(connection) as con_una:
+            self.client.get('/riesgo/')
+        for _ in range(5):
+            self.crear_cita('pendiente', dias=3)
+        with CaptureQueriesContext(connection) as con_seis:
+            self.client.get('/riesgo/')
+        self.assertEqual(len(con_seis), len(con_una))
+
+
 class BuscadorGlobalTest(TestCase):
     """El buscador de la barra superior encuentra clientes, mascotas y citas."""
 
@@ -282,3 +298,10 @@ class PaginasParaGoogleTest(TestCase):
     def test_archivo_de_verificacion_de_google(self):
         respuesta = self.client.get('/googlee562d0708513dc3a.html')
         self.assertContains(respuesta, 'google-site-verification: googlee562d0708513dc3a.html')
+
+    def test_icono_y_nombre_del_sitio_para_google(self):
+        self.assertRedirects(self.client.get('/favicon.ico'), '/static/img/favicon.ico',
+                             status_code=301, fetch_redirect_response=False)
+        respuesta = self.client.get('/')
+        self.assertContains(respuesta, 'favicon-96.png')
+        self.assertContains(respuesta, '"name": "PreVet"')

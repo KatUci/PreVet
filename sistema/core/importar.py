@@ -139,6 +139,7 @@ def importar_clientes(filas):
     especies = {normalizar(e.nombre): e for e in Especie.objects.all()}
 
     for numero, fila in enumerate(filas, start=2):     # la fila 1 es el encabezado
+        cliente_contado = False     # para restarlo si la fila falla
         try:
             # Cada fila se guarda completa o no se guarda.
             with transaction.atomic():
@@ -152,6 +153,7 @@ def importar_clientes(filas):
                     cliente.full_clean()
                     cliente.save()
                     resultado['clientes'] += 1
+                    cliente_contado = True
 
                 nombre_mascota = texto(fila, 'Mascota')
                 if not nombre_mascota:
@@ -184,6 +186,8 @@ def importar_clientes(filas):
                 Tenencia.objects.create(cliente=cliente, mascota=mascota, es_principal=True)
                 resultado['mascotas'] += 1
         except (ValueError, ValidationError) as error:
+            if cliente_contado:     # la base deshizo la fila: el cliente no quedó
+                resultado['clientes'] -= 1
             resultado['errores'].append(f'Fila {numero}: {mensaje_de_error(error)}')
     return resultado
 

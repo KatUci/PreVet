@@ -18,6 +18,28 @@ def _digitos(telefono):
     return re.sub(r'\D', '', telefono or '')[-8:]
 
 
+# Lo que se le explica al tutor cuando su contraseña no cumple una regla.
+# La traducción de Django es confusa (por ejemplo, «La contraseña es demasiado
+# similar a la de nombre»); se reemplaza según el código de cada regla.
+MENSAJES_CLAVE = {
+    'password_too_similar': 'No uses tu nombre, tu RUT ni tu correo en la contraseña.',
+    'password_too_short': 'La contraseña debe tener al menos 8 caracteres.',
+    'password_too_common': 'Esa contraseña es muy común y fácil de adivinar. Elige otra.',
+    'password_entirely_numeric': 'La contraseña no puede tener solo números: agrégale letras.',
+}
+AYUDA_CLAVE = 'Al menos 8 caracteres, con letras y números, sin tu nombre, tu RUT ni tu correo.'
+
+
+def mensajes_de_clave(error):
+    """Los mensajes del error de contraseña en palabras simples, sin repetir."""
+    mensajes = []
+    for detalle in error.error_list:
+        texto = MENSAJES_CLAVE.get(detalle.code, ' '.join(detalle.messages))
+        if texto not in mensajes:
+            mensajes.append(texto)
+    return mensajes
+
+
 class RegistroForm(forms.Form):
     """Crea la cuenta de un cliente.
 
@@ -32,7 +54,8 @@ class RegistroForm(forms.Form):
     email = forms.EmailField(label='Correo')
     telefono = forms.CharField(label='Teléfono', max_length=20,
                                widget=forms.TextInput(attrs={'placeholder': '+56 9 1234 5678'}))
-    password1 = forms.CharField(label='Contraseña', widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}))
+    password1 = forms.CharField(label='Contraseña', help_text=AYUDA_CLAVE,
+                                widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}))
     password2 = forms.CharField(label='Repite la contraseña', widget=forms.PasswordInput(attrs={'autocomplete': 'new-password'}))
     consentimiento = forms.BooleanField(
         label='Acepto que la clínica guarde y use mis datos para atender a mis mascotas y contactarme (Ley 19.628).')
@@ -71,7 +94,7 @@ class RegistroForm(forms.Form):
                 validate_password(p1, User(username=datos.get('rut', ''), email=datos.get('email', ''),
                                            first_name=datos.get('nombres', '')))
             except forms.ValidationError as error:
-                self.add_error('password1', error)
+                self.add_error('password1', mensajes_de_clave(error))
 
         rut = datos.get('rut')
         cliente = Cliente.objects.filter(rut=rut).first() if rut else None

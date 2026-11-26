@@ -68,6 +68,7 @@ class ImportarTest(TestCase):
             '16.890.342-1;Matías;Silva;Kira;Perro;Hembra\n'))
         resultado = respuesta.context['resultado']
         self.assertEqual(resultado['total_errores'], 2)
+        self.assertEqual(resultado['clientes'], 1)     # solo Matías: Ana no se guardó (D-01)
         self.assertTrue(resultado['errores'][0].startswith('Fila 2'))
         self.assertIn('Dinosaurio', resultado['errores'][1])
         # La fila con error no deja al cliente a medias.

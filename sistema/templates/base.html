@@ -179,6 +179,9 @@
             <a href="{% url 'grupos' %}" class="sb-link {% if seccion == 'grupos' %}activo{% endif %}">
                 <svg class="icono"><use href="#i-escudo"/></svg> Grupos de permisos
             </a>
+            <a href="{% url 'suscripcion' %}" class="sb-link {% if seccion == 'suscripcion' %}activo{% endif %}">
+                <svg class="icono"><use href="#i-check"/></svg> Suscripción
+            </a>
             {% if user.is_staff %}
             <a href="/admin/" class="sb-link">
                 <svg class="icono"><use href="#i-lista"/></svg> Panel completo
@@ -297,6 +300,25 @@
         </header>
 
         <main class="contenido">
+            {% if suscripcion and not es_tutor %}{% with e=suscripcion.estado %}
+            {% if e == 'vencida' %}
+            <div class="alerta alerta-error aviso-suscripcion">
+                <svg class="icono"><use href="#i-alerta"/></svg>
+                <div><b>La suscripción de PreVet venció el {{ suscripcion.vence|date:"d-m-Y" }}.</b> El sistema está en solo lectura:
+                    se puede consultar todo, pero no guardar cambios.{% if es_admin %} <a href="{% url 'suscripcion' %}">Renovar ahora</a>{% else %} Avisa a Administración.{% endif %}</div>
+            </div>
+            {% elif es_admin and e == 'prueba' and seccion != 'suscripcion' %}
+            <div class="alerta alerta-info aviso-suscripcion">
+                <svg class="icono"><use href="#i-alerta"/></svg>
+                <div><b>Prueba gratis:</b> quedan {{ suscripcion.dias_restantes }} día{{ suscripcion.dias_restantes|pluralize }} (hasta el {{ suscripcion.ultimo_dia|date:"d-m-Y" }}). <a href="{% url 'suscripcion' %}">Ver suscripción</a></div>
+            </div>
+            {% elif es_admin and e == 'activa' and suscripcion.dias_restantes <= 5 and seccion != 'suscripcion' %}
+            <div class="alerta alerta-warning aviso-suscripcion">
+                <svg class="icono"><use href="#i-alerta"/></svg>
+                <div><b>La suscripción vence en {{ suscripcion.dias_restantes }} día{{ suscripcion.dias_restantes|pluralize }}.</b> <a href="{% url 'suscripcion' %}">Registrar el pago</a></div>
+            </div>
+            {% endif %}
+            {% endwith %}{% endif %}
             {% if messages %}
                 {% for message in messages %}
                 <div class="alerta alerta-{{ message.tags|default:'info' }}">

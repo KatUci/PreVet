@@ -82,6 +82,8 @@ MIDDLEWARE = [
     # Recuerda quién cambia cada cita, para su historial (PV-ADM-05).
     'citas.auditoria.UsuarioActualMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
+    # Si la suscripción venció, el sistema queda en solo lectura hasta que se pague.
+    'core.suscripcion.SuscripcionMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
 
@@ -99,6 +101,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'usuarios.context_processors.usuario_actual',
+                'core.suscripcion.aviso_suscripcion',
             ],
         },
     },

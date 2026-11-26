@@ -20,6 +20,12 @@ PESOS_ORIGINALES = {'tutor': PESO_TUTOR, 'anticipacion': PESO_ANTICIPACION, 'dia
 # Una reserva hecha con esta anticipación o más se considera el máximo riesgo.
 DIAS_MAXIMA_ANTICIPACION = 21
 
+# Citas que necesita un día de la semana o un tipo de atención para usar su
+# propia tasa. Con menos, una sola falta lo dejaría en 100 % y cambiaría el
+# riesgo de todas las demás citas (defecto D-02): mientras tanto se usa la
+# tasa general de la clínica.
+MINIMO_CITAS = 10
+
 UMBRAL_ALTO = 62
 UMBRAL_MEDIO = 48
 
@@ -75,8 +81,9 @@ class Historial:
             cuenta[clave][1] += 1
 
     def stats(self):
-        tasas_dia = {d: _tasa(*v) for d, v in self.por_dia.items()}
-        tasas_tipo = {t: _tasa(*v) for t, v in self.por_tipo.items()}
+        # Solo los días y tipos con historial suficiente (ver MINIMO_CITAS).
+        tasas_dia = {d: _tasa(*v) for d, v in self.por_dia.items() if v[1] >= MINIMO_CITAS}
+        tasas_tipo = {t: _tasa(*v) for t, v in self.por_tipo.items() if v[1] >= MINIMO_CITAS}
         return {
             'global': _tasa(self.faltas, self.total) or 0,
             'dia': tasas_dia,
@@ -133,12 +140,13 @@ def puntuar(cita, stats):
 
     # 3. Día de la semana
     tasa_dia = stats['dia'].get(cita.fecha.weekday()) or stats['global']
-    puntaje += pesos['dia'] * (tasa_dia / stats['peor_dia'])
+    # min(..., 1): la tasa general puede quedar sobre la del peor día con historial.
+    puntaje += pesos['dia'] * min(tasa_dia / stats['peor_dia'], 1)
     detalle.append(f'Ese día falta el {tasa_dia * 100:.0f}% de la gente')
 
     # 4. Tipo de atención
     tasa_tipo = stats['tipo'].get(cita.tipo_atencion_id) or stats['global']
-    puntaje += pesos['tipo'] * (tasa_tipo / stats['peor_tipo'])
+    puntaje += pesos['tipo'] * min(tasa_tipo / stats['peor_tipo'], 1)
     detalle.append(f'A {cita.tipo_atencion.nombre} falta el {tasa_tipo * 100:.0f}%')
 
     puntaje = round(min(puntaje, 100))
