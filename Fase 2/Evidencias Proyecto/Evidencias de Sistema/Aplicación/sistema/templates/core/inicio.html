@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Inicio{% endblock %}
+{% block encabezado %}Hola, {{ user.first_name|default:user.username }}{% endblock %}
+{% block subtitulo %}Tablero de gestión de la inasistencia{% endblock %}
+
+{% block acciones %}
+<a href="{% url 'panel_dia' %}" class="btn btn-suave">
+    <svg class="icono-sm"><use href="#i-reloj"/></svg> Hoy en la clínica
+</a>
+<a href="{% url 'indicadores' %}" class="btn btn-primario">
+    <svg class="icono-sm"><use href="#i-grafico"/></svg> Ver indicadores
+</a>
+{% endblock %}
+
+{% block contenido %}
+
+{# ---------- Últimos 30 días ---------- #}
+<div class="seccion-cab">
+    <h2>Últimos 30 días</h2>
+    <span>comparado con los 30 días anteriores</span>
+</div>
+<div class="kpis-dia kpis-grandes">
+    <div class="kpi">
+        <span class="kpi-txt">Citas ocurridas</span>
+        <span class="kpi-num">{{ actual.total }}</span>
+        {% include 'core/_variacion.html' with v=variacion.total malo_si_sube=False %}
+    </div>
+    <div class="kpi kpi-mal">
+        <span class="kpi-txt">Inasistencias</span>
+        <span class="kpi-num">{{ actual.faltas }}</span>
+        {% include 'core/_variacion.html' with v=variacion.faltas malo_si_sube=True %}
+    </div>
+    <div class="kpi kpi-warn">
+        <span class="kpi-txt">Tasa de inasistencia</span>
+        <span class="kpi-num">{{ actual.tasa }}<small>%</small></span>
+        {% include 'core/_variacion.html' with v=variacion.tasa malo_si_sube=True unidad=' pts' %}
+    </div>
+    <div class="kpi">
+        <span class="kpi-txt">Ingresos no percibidos</span>
+        <span class="kpi-num"><small>$</small>{{ actual.perdido_txt }}</span>
+        <span class="variacion">histórico: ${{ perdido_txt }}</span>
+    </div>
+</div>
+
+<div class="panel-grid">
+    <div class="panel-principal">
+        {# ---------- Evolución mensual ---------- #}
+        <section class="card">
+            <div class="card-titulo">
+                <h2><svg class="icono"><use href="#i-grafico"/></svg> Evolución de la inasistencia</h2>
+                <a href="{% url 'indicadores' %}">Indicadores</a>
+            </div>
+            {% if mensual %}
+            <div class="barras">
+                {% for m in mensual %}
+                <div class="barra-col" title="{{ m.faltas }} de {{ m.total }} citas">
+                    <span class="barra-valor">{{ m.tasa }}%</span>
+                    <span class="barra-zona"><span class="barra" style="height:{{ m.alto }}%"></span></span>
+                    <span class="barra-etq">{{ m.mes }}</span>
+                    <span class="barra-sub">{{ m.faltas }}/{{ m.total }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="flujo-vacio">Todavía no hay citas ocurridas.</p>
+            {% endif %}
+        </section>
+
+        {# ---------- Por día de la semana ---------- #}
+        <section class="card">
+            <div class="card-titulo"><h2><svg class="icono"><use href="#i-calendario"/></svg> ¿Qué días falta más la gente?</h2></div>
+            <div class="barras">
+                {% for d in por_dia %}
+                <div class="barra-col" title="{{ d.faltas }} de {{ d.total }} citas">
+                    <span class="barra-valor">{{ d.tasa }}%</span>
+                    <span class="barra-zona"><span class="barra barra-suave" style="height:{{ d.alto }}%"></span></span>
+                    <span class="barra-etq">{{ d.dia }}</span>
+                    <span class="barra-sub">{{ d.faltas }}/{{ d.total }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            <p class="panel-nota" style="margin-top:.8rem">Histórico completo: {{ total_ocurridas }} citas ocurridas, {{ total_faltas }} inasistencias ({{ tasa }}%).</p>
+        </section>
+    </div>
+
+    <div class="panel-lateral">
+        {# ---------- Hoy ---------- #}
+        <section class="card">
+            <div class="card-titulo">
+                <h2><svg class="icono"><use href="#i-reloj"/></svg> Hoy en la clínica</h2>
+                <a href="{% url 'panel_dia' %}">Abrir panel</a>
+            </div>
+            <div class="mini-kpis">
+                <div><b>{{ hoy_resumen.total }}</b><span>citas</span></div>
+                <div><b>{{ hoy_resumen.por_llegar }}</b><span>por llegar</span></div>
+                <div><b>{{ hoy_resumen.en_sala }}</b><span>en sala</span></div>
+                <div><b>{{ hoy_resumen.en_atencion }}</b><span>en atención</span></div>
+                <div><b>{{ hoy_resumen.atendidas }}</b><span>atendidas</span></div>
+            </div>
+        </section>
+
+        {# ---------- Riesgo alto de la semana ---------- #}
+        <section class="card">
+            <div class="card-titulo">
+                <h2><svg class="icono"><use href="#i-alerta"/></svg> Riesgo alto esta semana</h2>
+                <a href="{% url 'riesgo' %}?nivel=alto">Ver {{ en_riesgo_total }}</a>
+            </div>
+            <ul class="lista-llamadas">
+                {% for e in en_riesgo %}
+                <li>
+                    <span class="nivel nivel-alto">{{ e.puntaje }}</span>
+                    <div class="llamada-txt">
+                        <b>{{ e.cita.fecha|date:"D d/m"|capfirst }} · {{ e.cita.hora|time:"H:i" }} · {{ e.cita.mascota.nombre }}</b>
+                        <span>{{ e.cita.cliente.nombre_completo }} · {{ e.cita.veterinario.get_full_name }}</span>
+                    </div>
+                </li>
+                {% empty %}
+                <li class="flujo-vacio">No hay citas de riesgo alto en los próximos 7 días.</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        {# ---------- Próximas citas ---------- #}
+        <section class="card">
+            <div class="card-titulo">
+                <h2><svg class="icono"><use href="#i-lista"/></svg> Próximas citas</h2>
+                <a href="{% url 'citas' %}?desde={% now 'Y-m-d' %}&orden=antiguas">Ver todas</a>
+            </div>
+            <ul class="lista-simple">
+                {% for c in proximas %}
+                <li>
+                    <b>{{ c.fecha|date:"D d/m"|capfirst }} {{ c.hora|time:"H:i" }} · {{ c.mascota.nombre }}</b>
+                    <span>{{ c.tipo_atencion.nombre }} con {{ c.veterinario.get_full_name }} · reservada con {{ c.dias_anticipacion }} días</span>
+                </li>
+                {% empty %}
+                <li class="flujo-vacio">No hay citas pendientes.</li>
+                {% endfor %}
+            </ul>
+        </section>
+    </div>
+</div>
+
+{% endblock %}

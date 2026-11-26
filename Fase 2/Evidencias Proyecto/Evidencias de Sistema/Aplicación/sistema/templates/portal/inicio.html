@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+
+{% block titulo %}Mi PreVet{% endblock %}
+{% block encabezado %}Hola, {{ cliente.nombres }}{% endblock %}
+{% block subtitulo %}Tus mascotas y tus citas en la clínica{% endblock %}
+
+{% block acciones %}
+<a href="{% url 'portal_mascota_nueva' %}" class="btn btn-suave">
+    <svg class="icono-sm"><use href="#i-mas"/></svg> Agregar mascota
+</a>
+<a href="{% url 'portal_pedir_hora' %}" class="btn btn-primario">
+    <svg class="icono-sm"><use href="#i-calendario"/></svg> Pedir hora
+</a>
+{% endblock %}
+
+{% block contenido %}
+<div class="panel-grid">
+    <div class="panel-principal">
+        {# ---------- Próximas citas ---------- #}
+        <section class="card">
+            <div class="card-titulo">
+                <h2><svg class="icono"><use href="#i-calendario"/></svg> Próximas citas</h2>
+                <a href="{% url 'portal_pedir_hora' %}">Pedir hora</a>
+            </div>
+            <ul class="lista-llamadas">
+                {% for c in proximas %}
+                <li>
+                    <span class="nivel nivel-bajo">{{ c.mascota.especie.emoji }}</span>
+                    <div class="llamada-txt">
+                        <b>{{ c.fecha|date:"l j \d\e F"|capfirst }} · {{ c.hora|time:"H:i" }}</b>
+                        <span>{{ c.mascota.nombre }} · {{ c.tipo_atencion.nombre }} con {{ c.veterinario.get_full_name }}</span>
+                    </div>
+                </li>
+                {% empty %}
+                <li class="flujo-vacio">No tienes citas agendadas. <a href="{% url 'portal_pedir_hora' %}">Pide una hora aquí</a>.</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        {# ---------- Mascotas ---------- #}
+        <section class="card">
+            <div class="card-titulo">
+                <h2><svg class="icono"><use href="#i-paw"/></svg> Mis mascotas</h2>
+                <a href="{% url 'portal_mascota_nueva' %}">Agregar</a>
+            </div>
+            <div class="ficha-mascotas">
+                {% for t in tenencias %}
+                <div class="ficha-mascota">
+                    {% if t.mascota.foto_version %}
+                    <img class="ficha-foto ampliable" src="{% url 'portal_mascota_foto' t.mascota.pk %}?v={{ t.mascota.foto_version }}" alt="Foto de {{ t.mascota.nombre }}">
+                    {% else %}
+                    <span class="ficha-emoji">{{ t.mascota.especie.emoji }}</span>
+                    {% endif %}
+                    <div>
+                        <b>{{ t.mascota.nombre }}</b>
+                        <div class="celda-sub">{{ t.mascota.especie.nombre }}{% if t.mascota.raza %} · {{ t.mascota.raza.nombre }}{% endif %}{% if t.mascota.edad %} · {{ t.mascota.edad }}{% endif %}</div>
+                        {% if t.mascota.alergias %}<div><span class="etiqueta etiqueta-mal">⚠ Alergias: {{ t.mascota.alergias|truncatechars:40 }}</span></div>{% endif %}
+                        <div class="ficha-mascota-acciones">
+                            <a href="{% url 'portal_mascota_editar' t.mascota.pk %}" class="btn btn-suave btn-chico" title="Cambiar el nombre, el peso, las alergias y los demás datos">✏️ Editar</a>
+                            <a href="{% url 'portal_mascota_foto_subir' t.mascota.pk %}" class="btn btn-suave btn-chico">📷 {% if t.mascota.foto_version %}Cambiar foto{% else %}Subir foto{% endif %}</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="flujo-vacio">Aún no tienes mascotas registradas. <a href="{% url 'portal_mascota_nueva' %}">Agrega la primera</a>.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        {# ---------- Historial ---------- #}
+        <section class="card">
+            <div class="card-titulo"><h2><svg class="icono"><use href="#i-historial"/></svg> Historial</h2></div>
+            <ul class="lista-simple">
+                {% for c in historial %}
+                <li>
+                    <b>{{ c.fecha|date:"d/m/Y" }} · {{ c.mascota.nombre }} · {{ c.tipo_atencion.nombre }}</b>
+                    <span><span class="badge badge-{% if c.estado == 'no_asistio' %}no-asistio{% else %}{{ c.estado }}{% endif %}" style="display:inline-flex">{{ c.get_estado_display }}</span></span>
+                </li>
+                {% empty %}
+                <li class="flujo-vacio">Todavía no tienes atenciones registradas.</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        {# ---------- Mis recetas ---------- #}
+        <section class="card">
+            <div class="card-titulo">
+                <h2><span class="icono" style="text-align:center">💊</span> Mis recetas</h2>
+                <a href="{% url 'portal_recetas' %}">Ver todas</a>
+            </div>
+            <ul class="lista-recetas">
+                {% for a in recetas %}
+                <li>
+                    <div>
+                        <b>{{ a.cita.fecha|date:"d/m/Y" }} · {{ a.cita.mascota.nombre }} · {{ a.cita.tipo_atencion.nombre }}</b>
+                        <div class="celda-sub">Con {{ a.cita.veterinario.get_full_name }}</div>
+                        {% if a.tratamiento %}<div class="receta-indicaciones"><span>Indicaciones:</span> {{ a.tratamiento|linebreaksbr }}</div>{% endif %}
+                    </div>
+                    <div class="receta-archivos">
+                        {% for d in a.documentos.all %}
+                        <a href="{% url 'portal_receta' d.pk %}" class="btn btn-suave btn-chico">📎 Descargar receta</a>
+                        {% endfor %}
+                    </div>
+                </li>
+                {% empty %}
+                <li class="flujo-vacio">Cuando el veterinario te deje indicaciones o una receta, las verás aquí.</li>
+                {% endfor %}
+            </ul>
+        </section>
+
+        {# ---------- Mis pagos ---------- #}
+        <section class="card">
+            <div class="card-titulo"><h2><span class="icono" style="text-align:center">💵</span> Mis pagos</h2></div>
+            <ul class="lista-simple">
+                {% for p in pagos %}
+                <li>
+                    <b>{{ p.fecha|date:"d/m/Y" }} · {{ p.cita.mascota.nombre }} · {{ p.cita.tipo_atencion.nombre }}</b>
+                    <span>{{ p.monto_txt }} <a href="{% url 'portal_comprobante' p.pk %}" class="btn btn-suave btn-chico">Ver comprobante</a></span>
+                </li>
+                {% empty %}
+                <li class="flujo-vacio">Todavía no tienes pagos registrados.</li>
+                {% endfor %}
+            </ul>
+        </section>
+    </div>
+
+    <div class="panel-lateral">
+        {# ---------- Nuestros profesionales ---------- #}
+        <section class="card">
+            <div class="card-titulo"><h2><svg class="icono"><use href="#i-reloj"/></svg> Nuestros profesionales</h2></div>
+            <ul class="lista-profesionales">
+                {% for p in profesionales %}
+                <li>
+                    <b>{{ p.nombre }}</b>
+                    <div class="etiquetas">
+                        {% if p.atiende_hoy %}<span class="etiqueta etiqueta-ok">Atiende hoy</span>{% endif %}
+                        {% if p.urgencias %}<span class="etiqueta etiqueta-mal">Urgencias</span>{% endif %}
+                    </div>
+                    <small>{{ p.lineas|join:" · " }}</small>
+                </li>
+                {% empty %}
+                <li class="flujo-vacio">Pronto publicaremos los horarios.</li>
+                {% endfor %}
+            </ul>
+            <a href="{% url 'portal_pedir_hora' %}" class="btn btn-primario">Pedir hora</a>
+        </section>
+
+        <section class="card ficha-contacto">
+            <div class="ficha-avatar">{{ cliente.nombres|first }}{{ cliente.apellidos|first }}</div>
+            <h2>{{ cliente.nombre_completo }}</h2>
+            <dl class="ficha-datos">
+                <dt>RUT</dt><dd>{{ cliente.rut_formateado }}</dd>
+                <dt>Teléfono</dt><dd>{{ cliente.telefono|default:"—" }}</dd>
+                <dt>Correo</dt><dd>{{ cliente.email|default:"—" }}</dd>
+                <dt>Prefiere</dt><dd>{{ cliente.get_canal_preferido_display }}</dd>
+                <dt>Emergencia</dt><dd>{{ cliente.contacto_emergencia|default:"—" }}</dd>
+            </dl>
+            <a href="{% url 'portal_datos' %}" class="btn btn-suave">Editar mis datos</a>
+        </section>
+    </div>
+</div>
+{% endblock %}

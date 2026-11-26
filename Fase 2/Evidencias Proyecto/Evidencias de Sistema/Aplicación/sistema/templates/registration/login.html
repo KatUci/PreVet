@@ -1,0 +1,49 @@
+{% extends 'registration/base_acceso.html' %}
+{% load static %}
+
+{% block titulo %}Iniciar sesión{% endblock %}
+
+{% block tarjeta %}
+        <div class="marca">
+            <img class="marca-imagen" src="{% static 'img/prevet-logo.png' %}" alt="PreVet Veterinaria">
+        </div>
+        <p class="frase">Porque cuidarlos empieza por estar ahí</p>
+
+        <nav class="pestanas" aria-label="Acceso">
+            <a href="{% url 'login' %}" class="activa" aria-current="page">Iniciar sesión</a>
+            <a href="{% url 'registro' %}">Crear cuenta</a>
+        </nav>
+
+        {% if form.errors %}
+        <div class="error">Usuario, RUT o contraseña incorrectos. Inténtalo de nuevo.</div>
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="campo">
+                <label for="id_username" class="oculto">Usuario o RUT</label>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#persona"/></svg>
+                <input type="text" name="username" id="id_username" placeholder="Usuario o RUT"
+                       autocomplete="username" autofocus required>
+            </div>
+
+            <div class="campo">
+                <label for="id_password" class="oculto">Contraseña</label>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#candado"/></svg>
+                <input type="password" name="password" id="id_password" placeholder="Contraseña"
+                       autocomplete="current-password" required>
+            </div>
+
+            <button type="submit" class="boton">Entrar</button>
+
+            <input type="hidden" name="next" value="{{ next }}">
+        </form>
+
+        <p class="nota-acceso">
+            ¿Eres cliente de la clínica y no tienes cuenta? <a href="{% url 'registro' %}">Créala aquí</a>
+            y entra con tu RUT. El personal entra con su usuario.
+        </p>
+
+        <div class="pie"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#huella"/></svg></div>
+{% endblock %}

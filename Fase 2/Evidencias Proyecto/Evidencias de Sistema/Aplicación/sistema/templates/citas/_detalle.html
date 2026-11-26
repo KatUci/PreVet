@@ -1,0 +1,217 @@
+{# Detalle de una cita, para el panel lateral del calendario. #}
+
+{# ---------- Encabezado ---------- #}
+<header class="det-head">
+    {% if cita.mascota.foto_version %}
+    <img class="det-avatar det-foto ampliable" alt="Foto de {{ cita.mascota.nombre }}" src="{% url 'mascota_foto' cita.mascota.pk %}?v={{ cita.mascota.foto_version }}">
+    {% else %}
+    <div class="det-avatar">{{ cita.mascota.especie.emoji }}</div>
+    {% endif %}
+    <div class="det-head-txt">
+        <h3>{% if perms.mascotas.view_mascota %}<a href="{% url 'mascota_ficha' cita.mascota.pk %}">{{ cita.mascota.nombre }}</a>{% else %}{{ cita.mascota.nombre }}{% endif %}</h3>
+        <div class="det-sub">
+            {{ cita.mascota.especie.nombre }}{% if cita.mascota.raza %} · {{ cita.mascota.raza.nombre }}{% endif %}{% if cita.mascota.edad %} · {{ cita.mascota.edad }}{% endif %}{% if cita.mascota.peso_kg %} · {{ cita.mascota.peso_kg|floatformat:1 }} kg{% endif %}
+        </div>
+    </div>
+</header>
+
+<div class="det-estados">
+    <span class="det-estado ev-{{ cita.estado }}">{{ cita.get_estado_display }}</span>
+    {% if cita.hora_llegada %}<span class="det-estado ev-completada">Llegó {{ cita.hora_llegada|time:"H:i" }}</span>{% endif %}
+    {% if cita.inicio_atencion %}<span class="det-estado ev-pendiente">En box {{ cita.inicio_atencion|time:"H:i" }}</span>{% endif %}
+    {% if cita.hora_salida %}<span class="det-estado ev-completada">Salió {{ cita.hora_salida|time:"H:i" }}</span>{% endif %}
+</div>
+
+{% if cita.mascota.etiquetas.all or cita.cliente.etiquetas.all %}
+<div class="det-etiquetas">
+    {% include 'mascotas/_etiquetas.html' with lista=cita.mascota.etiquetas.all %}
+    {% include 'mascotas/_etiquetas.html' with lista=cita.cliente.etiquetas.all %}
+</div>
+{% endif %}
+
+{% if cita.mascota.alergias or cita.mascota.observaciones or cita.mascota.condiciones %}
+<section class="det-alerta">
+    {% if cita.mascota.alergias %}<div><b>⚠ Alergias:</b> {{ cita.mascota.alergias }}</div>{% endif %}
+    {% if cita.mascota.condiciones %}<div><b>Condiciones:</b> {{ cita.mascota.condiciones }}</div>{% endif %}
+    {% if cita.mascota.observaciones %}<div><b>Manejo:</b> {{ cita.mascota.observaciones }}</div>{% endif %}
+</section>
+{% endif %}
+
+{# ---------- Datos de la cita ---------- #}
+<section class="det-sec">
+    <div class="det-fila">
+        <span class="det-ico"><svg><use href="#i-calendario"/></svg></span>
+        <div>
+            <div class="det-valor">{{ cita.fecha|date:"l j \d\e F"|capfirst }}</div>
+            <div class="det-nota">{{ cita.hora|time:"H:i" }} a {{ cita.hora_termino|time:"H:i" }} · {{ duracion }} min</div>
+        </div>
+    </div>
+    <div class="det-fila">
+        <span class="det-ico"><svg><use href="#i-estetos"/></svg></span>
+        <div>
+            <div class="det-valor">{{ cita.tipo_atencion.nombre }}</div>
+            <div class="det-nota">con {{ cita.veterinario.get_full_name }}</div>
+        </div>
+    </div>
+    {% if cita.notas %}
+    <div class="det-fila">
+        <span class="det-ico"><svg><use href="#i-historial"/></svg></span>
+        <div>
+            <div class="det-etiqueta">Motivo</div>
+            <div class="det-valor det-valor-normal">{{ cita.notas }}</div>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+{# ---------- Cliente ---------- #}
+<section class="det-sec">
+    <div class="det-sec-titulo">Cliente</div>
+    <div class="det-fila">
+        <span class="det-ico"><svg><use href="#i-vet"/></svg></span>
+        <div>
+            <div class="det-valor">{{ cita.cliente.nombre_completo }}</div>
+            <div class="det-nota">RUT {{ cita.cliente.rut_formateado }}{% if cita.cliente.telefono %} · {{ cita.cliente.telefono }}{% endif %}</div>
+        </div>
+    </div>
+    {% if cita.cliente.telefono %}
+    <div class="det-contacto">
+        {% include 'citas/_llamar.html' with telefono=cita.cliente.telefono %}
+        {% if whatsapp %}<a class="btn btn-suave" href="{{ whatsapp }}">💬 WhatsApp</a>{% endif %}
+    </div>
+    {% else %}
+    <p class="det-nota" style="margin-top:.5rem; padding-left:2.9rem">Sin teléfono registrado.</p>
+    {% endif %}
+</section>
+
+{# ---------- Confirmación (PV-CIT-05) ---------- #}
+{% if pendiente %}
+<section class="det-sec">
+    <div class="det-sec-titulo">Confirmación</div>
+    {% if cita.confirmacion %}
+    <p class="det-valor det-valor-normal"><span class="etiqueta conf-{{ cita.confirmacion }}">{{ cita.get_confirmacion_display }}</span></p>
+    <p class="det-nota">{% if cita.confirmacion_por %}Registró {{ cita.confirmacion_por.get_full_name|default:cita.confirmacion_por.username }}, {% endif %}{{ cita.confirmacion_fecha|date:"d/m/Y H:i" }}</p>
+    {% else %}
+    <p class="det-nota">Todavía nadie contacta al tutor.</p>
+    {% endif %}
+    {% if perms.citas.change_cita %}
+    <form method="post" action="{% url 'cita_confirmacion' cita.pk %}" class="conf-botones">
+        {% csrf_token %}<input type="hidden" name="next" class="volver-aqui">
+        {% for valor, texto in resultados %}
+        <button type="submit" name="resultado" value="{{ valor }}" class="btn btn-suave btn-chico{% if cita.confirmacion == valor %} activo{% endif %}">{{ texto }}</button>
+        {% endfor %}
+    </form>
+    {% endif %}
+</section>
+{% endif %}
+
+{# ---------- Riesgo de inasistencia ---------- #}
+{% if nivel %}
+<section class="det-sec det-riesgo riesgo-{{ nivel }}">
+    <div class="det-riesgo-cab">
+        <div>
+            <div class="det-sec-titulo" style="margin:0">Riesgo de inasistencia</div>
+            <div class="det-riesgo-nivel">{{ nivel|capfirst }}</div>
+        </div>
+        <div class="det-riesgo-puntaje">{{ puntaje }}<small>/100</small></div>
+    </div>
+    <div class="det-medidor" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ puntaje }}"
+         aria-label="Puntaje de riesgo">
+        <span style="width:{{ puntaje }}%"></span>
+    </div>
+    <ul class="det-factores">
+        {% for d in detalle_riesgo %}<li>{{ d }}</li>{% endfor %}
+    </ul>
+    {% if accion and nivel != 'bajo' %}
+    <div class="det-sugerencia"><strong>Sugerencia:</strong> {{ accion }}</div>
+    {% endif %}
+    {% if guion %}
+    <details class="guion">
+        <summary>Qué decirle al tutor</summary>
+        <ul>{% for g in guion %}<li>{{ g }}</li>{% endfor %}</ul>
+    </details>
+    {% endif %}
+</section>
+{% endif %}
+
+{# ---------- Cancelada ---------- #}
+{% if cita.estado == 'cancelada' %}
+<section class="det-sec">
+    <div class="det-sec-titulo">Cancelación</div>
+    <p class="det-valor det-valor-normal">{{ cita.motivo_cancelacion|default:"Sin motivo registrado" }}</p>
+    {% if cita.cancelada_por %}
+    <p class="det-nota">Por {{ cita.cancelada_por.get_full_name|default:cita.cancelada_por.username }}{% if cita.fecha_cancelacion %}, el {{ cita.fecha_cancelacion|date:"d/m/Y H:i" }}{% endif %}</p>
+    {% endif %}
+</section>
+{% endif %}
+
+{# ---------- Historial de cambios (PV-ADM-05) ---------- #}
+{% if cambios is not None %}
+<section class="det-sec">
+    <details class="det-historial">
+        <summary class="det-sec-titulo">Historial de cambios ({{ cambios|length }})</summary>
+        <ol class="historial-cambios">
+            {% for c in cambios %}
+            <li>
+                <b>{{ c.accion }}</b>
+                <span class="det-nota">{{ c.fecha|date:"d/m/Y H:i" }} · {% if c.usuario %}{{ c.usuario.get_full_name|default:c.usuario.username }}{% else %}Sistema{% endif %}</span>
+                {% if c.detalle %}<div class="det-nota">{{ c.detalle }}</div>{% endif %}
+            </li>
+            {% empty %}
+            <li class="det-nota">Sin cambios registrados.</li>
+            {% endfor %}
+        </ol>
+    </details>
+</section>
+{% endif %}
+
+{# ---------- Acciones ---------- #}
+{% if pendiente and perms.citas.change_cita %}
+<footer class="det-acciones">
+    {% if ya_ocurrio and perms.citas.add_atencion %}
+    <a href="{% url 'cita_atender' cita.pk %}" class="btn btn-primario det-btn-ancho">
+        <svg class="icono-sm"><use href="#i-check"/></svg> Registrar atención y cerrar
+    </a>
+    {% endif %}
+
+    <div class="det-acciones-fila">
+        {% if es_hoy and not cita.hora_llegada %}
+        <form method="post" action="{% url 'cita_llego' cita.pk %}">
+            {% csrf_token %}<input type="hidden" name="next" class="volver-aqui">
+            <button type="submit" class="btn btn-suave">✋ Llegó</button>
+        </form>
+        {% endif %}
+        {% if es_hoy and not cita.inicio_atencion %}
+        <form method="post" action="{% url 'cita_pasar' cita.pk %}">
+            {% csrf_token %}<input type="hidden" name="next" class="volver-aqui">
+            <button type="submit" class="btn btn-suave">Pasar a atención</button>
+        </form>
+        {% endif %}
+        <a href="{% url 'cita_editar' cita.pk %}" class="btn btn-suave">
+            <svg class="icono-sm"><use href="#i-editar"/></svg> Editar
+        </a>
+        {% if not cita.inicio_atencion %}
+        <a href="{% url 'cita_reagendar' cita.pk %}" class="btn btn-suave">
+            <svg class="icono-sm"><use href="#i-calendario"/></svg> Reagendar
+        </a>
+        {% endif %}
+        {% if ya_ocurrio and not cita.inicio_atencion %}
+        <form method="post" action="{% url 'marcar_no_asistio' cita.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-peligro">No asistió</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <details class="det-cancelar">
+        <summary>Cancelar esta cita</summary>
+        <form method="post" action="{% url 'cita_cancelar' cita.pk %}">
+            {% csrf_token %}<input type="hidden" name="next" class="volver-aqui">
+            <div class="campo">{{ form_cancelar.motivo.label_tag }}{{ form_cancelar.motivo }}</div>
+            <div class="campo">{{ form_cancelar.detalle.label_tag }}{{ form_cancelar.detalle }}</div>
+            <p class="det-nota">La cita no se borra: queda registrada como cancelada y la hora se libera.</p>
+            <button type="submit" class="btn btn-peligro det-btn-ancho">Confirmar cancelación</button>
+        </form>
+    </details>
+</footer>
+{% endif %}
