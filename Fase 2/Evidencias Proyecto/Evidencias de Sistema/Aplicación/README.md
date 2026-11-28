@@ -1,6 +1,9 @@
 # Aplicación
 
-Código fuente del sistema PreVet (Django 5.0 · Python 3.13), en la carpeta `sistema/`.
+Código fuente del sistema PreVet (Django 5.0 · Python 3.13), en dos formatos con el mismo contenido:
+
+- **`PreVet_Codigo_Fuente.zip`**: los programas fuentes comprimidos, para descargar.
+- **`sistema/`**: la misma carpeta sin comprimir, para revisarla directamente en GitHub.
 
 Es una copia del código de la carpeta `sistema/` de la raíz del repositorio, actualizada al 26-11-2026. No incluye el archivo `.env` con la contraseña de la base de datos, ni la base local ni el entorno de Python: esos archivos nunca se suben a GitHub.
 
