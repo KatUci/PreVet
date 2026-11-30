@@ -361,6 +361,16 @@ class AvisosDeVacunasTest(MisVacunasTest):
         # Una Óctuple vieja que ya quedó cubierta por la nueva: no debe aparecer como atrasada.
         Vacuna.objects.create(mascota=bruno, nombre='óctuple', fecha_aplicacion=hoy - datetime.timedelta(days=400),
                               proxima_dosis=hoy - datetime.timedelta(days=20))
+        # La Antirrábica de la clase madre vence el 28-11-2026: se mueve a la próxima semana
+        # para que siga siendo «próxima» sin importar el día en que se corran las pruebas.
+        Vacuna.objects.filter(mascota=bruno, nombre='Antirrábica').update(proxima_dosis=hoy + datetime.timedelta(days=7))
+        self.fecha_antirrabica = hoy + datetime.timedelta(days=7)
+
+    def test_el_calendario_marca_el_sabado_28(self):
+        # En esta clase la Antirrábica quedó en la próxima semana: el calendario la muestra en ese mes.
+        respuesta = self.client.get(f'/mi-prevet/vacunas/?mes={self.fecha_antirrabica:%Y-%m}')
+        self.assertContains(respuesta, 'Bruno · Antirrábica')
+        self.assertNotContains(respuesta, 'Kira')          # solo sus mascotas
 
     def test_muestra_que_le_toca_y_el_aviso(self):
         respuesta = self.client.get('/mi-prevet/vacunas/')
