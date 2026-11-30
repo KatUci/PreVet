@@ -503,8 +503,10 @@ def robots(request):
 def sitemap(request):
     """Lista de las páginas públicas, para que Google las encuentre."""
 
+    # Fecha del último cambio de las páginas públicas: avisa a Google que las vuelva a revisar.
+    actualizada = '2026-11-30'
     paginas = [request.build_absolute_uri('/'), request.build_absolute_uri('/registro/')]
-    urls = ''.join(f'<url><loc>{p}</loc></url>' for p in paginas)
+    urls = ''.join(f'<url><loc>{p}</loc><lastmod>{actualizada}</lastmod></url>' for p in paginas)
     xml = ('<?xml version="1.0" encoding="UTF-8"?>'
            f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')
     return HttpResponse(xml, content_type='application/xml')
