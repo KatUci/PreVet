@@ -24,4 +24,6 @@ def usuario_actual(request):
         'es_admin': es_administrador(user),
         'rol_usuario': rol,
         'es_tutor': es_tutor,
+        # Recepción consulta la suscripción de la clínica (sin poder cambiarla).
+        'es_recepcion': perfil is not None and perfil.rol == perfil.Rol.RECEPCIONISTA,
     }

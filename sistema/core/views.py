@@ -1,4 +1,6 @@
 from django.conf import settings
+from django.contrib.auth.models import User
+from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required, permission_required
 from django.http import HttpResponse
 from django.db.models import Q, Sum
@@ -7,8 +9,11 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from citas.models import Cita
-from usuarios.permisos import solo_administradores
+from mascotas.models import Cliente
+from usuarios.models import Perfil
+from usuarios.permisos import es_administrador
 
+from .datos_planes import PLANES
 from .models import PagoSuscripcion, Suscripcion
 
 
@@ -519,11 +524,43 @@ def verificacion_google(request):
     return HttpResponse('google-site-verification: googlee562d0708513dc3a.html', content_type='text/html')
 
 
-@solo_administradores
+def _ve_la_suscripcion(user):
+    """Administración la gestiona; recepción solo la consulta."""
+    perfil = getattr(user, 'perfil', None)
+    return es_administrador(user) or (perfil is not None and perfil.rol == perfil.Rol.RECEPCIONISTA)
+
+
+def _uso(actual, limite):
+    """Cuánto usa la clínica de un límite de su plan, para la barra de la pantalla."""
+    texto = f'{actual:,}'.replace(',', '.')
+    if limite is None:
+        return {'texto': texto, 'limite': None, 'porcentaje': 0, 'nivel': 'ok'}
+    porcentaje = round(actual / limite * 100) if limite else 0
+    nivel = 'excedido' if actual > limite else ('alto' if porcentaje >= 80 else 'ok')
+    texto += ' de ' + f'{limite:,}'.replace(',', '.')
+    return {'texto': texto, 'limite': limite, 'porcentaje': min(porcentaje, 100), 'nivel': nivel}
+
+
+@login_required
 def suscripcion(request):
-    """Estado de la suscripción a PreVet y registro del pago mensual."""
+    """Plan contratado, estado de la suscripción y registro del pago mensual."""
+    if not _ve_la_suscripcion(request.user):
+        raise PermissionDenied
+    puede_gestionar = es_administrador(request.user)
     s = Suscripcion.objects.first() or Suscripcion.objects.create()
+
     if request.method == 'POST':
+        if not puede_gestionar:
+            raise PermissionDenied
+        if request.POST.get('accion') == 'plan':
+            plan = request.POST.get('plan')
+            if plan not in PLANES:
+                messages.error(request, 'Elige uno de los planes.')
+            elif plan != s.plan:
+                s.cambiar_plan(plan)
+                messages.success(request, f'La clínica pasó al plan {s.datos_plan["nombre"]}: '
+                                          f'desde el próximo pago se cobran {s.precio_mensual:,} al mes.'.replace(',', '.'))
+            return redirect('suscripcion')
         medio = request.POST.get('medio')
         if medio not in PagoSuscripcion.Medio.values:
             messages.error(request, 'Elige el medio de pago.')
@@ -531,9 +568,17 @@ def suscripcion(request):
             pago = s.registrar_pago(s.precio_mensual, request.user, medio)
             messages.success(request, f'Pago registrado: PreVet queda activo hasta el {pago.hasta:%d-%m-%Y}.')
         return redirect('suscripcion')
+
+    plan = s.datos_plan
+    funcionarios = User.objects.filter(is_active=True, perfil__rol__in=Perfil.ROLES_PERSONAL).count()
     return render(request, 'core/suscripcion.html', {
         'seccion': 'suscripcion',
         's': s,
-        'pagos': s.pagos.select_related('registrado_por')[:24],
+        'plan': plan,
+        'planes': [{'clave': c, **d} for c, d in PLANES.items()],
+        'uso_funcionarios': _uso(funcionarios, plan['funcionarios']),
+        'uso_duenos': _uso(Cliente.objects.filter(activo=True).count(), plan['duenos']),
+        'puede_gestionar': puede_gestionar,
+        'pagos': s.pagos.select_related('registrado_por')[:24] if puede_gestionar else [],
         'medios': PagoSuscripcion.Medio.choices,
     })

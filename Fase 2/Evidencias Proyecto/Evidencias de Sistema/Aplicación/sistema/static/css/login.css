@@ -259,3 +259,13 @@ body {
 .nota-vista { text-align: left; margin: -6px 0 18px; padding: 10px 12px; border-radius: 10px; font-size: .82rem; line-height: 1.45;
               color: var(--texto-suave); background: rgba(165, 148, 242, .10); border: 1px dashed var(--borde); }
 .nota-vista b { color: var(--texto); }
+
+/* Enlace a los planes, para veterinarias que quieren contratar PreVet. */
+.enlace-planes {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    margin-top: 16px; padding: 12px 16px; border-radius: 12px; text-decoration: none; text-align: left;
+    font-size: .9rem; color: var(--texto); background: rgba(165, 148, 242, .12); border: 1px dashed var(--borde);
+    transition: border-color .15s, background .15s;
+}
+.enlace-planes:hover { border-color: var(--violeta); background: rgba(165, 148, 242, .2); }
+.enlace-planes b { color: var(--violeta); }

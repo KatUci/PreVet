@@ -117,9 +117,58 @@ class SoloLecturaTest(TestCase):
 
 
 class PantallaSuscripcionTest(TestCase):
-    def test_solo_administracion_entra(self):
+    def test_recepcion_ve_el_plan_pero_no_puede_cambiarlo(self):
         self.client.force_login(crear_recepcion())
+        r = self.client.get('/suscripcion/')
+        self.assertContains(r, 'Plan contratado')
+        self.assertContains(r, 'Básico')
+        self.assertNotContains(r, 'Registrar pago')
+        self.assertNotContains(r, 'Cambiar plan')
+        self.assertEqual(self.client.post('/suscripcion/', {'accion': 'pago', 'medio': 'tarjeta'}).status_code, 403)
+        self.assertEqual(self.client.post('/suscripcion/', {'accion': 'plan', 'plan': 'plus'}).status_code, 403)
+        self.assertFalse(PagoSuscripcion.objects.exists())
+
+    def test_veterinario_no_entra(self):
+        user = User.objects.create_user('vet.prueba', password=CLAVE)
+        Perfil.objects.create(usuario=user, rol=Perfil.Rol.VETERINARIO)
+        self.client.force_login(user)
         self.assertEqual(self.client.get('/suscripcion/').status_code, 403)
+
+    def test_recepcion_ve_suscripcion_en_el_menu(self):
+        self.client.force_login(crear_recepcion())
+        r = self.client.get('/suscripcion/')
+        self.assertContains(r, '<div class="sb-seccion">Clínica</div>', html=False)
+        self.assertContains(r, 'href="/suscripcion/" class="sb-link activo"')
+
+    def test_administracion_cambia_de_plan(self):
+        self.client.force_login(crear_admin())
+        self.client.post('/suscripcion/', {'accion': 'plan', 'plan': 'profesional'})
+        s = Suscripcion.objects.get()
+        self.assertEqual(s.plan, 'profesional')
+        self.assertEqual(s.precio_mensual, 49990)
+        self.client.post('/suscripcion/', {'accion': 'pago', 'medio': 'transferencia'})
+        self.assertEqual(PagoSuscripcion.objects.get().monto, 49990)
+
+    def test_plan_que_no_existe_no_cambia_nada(self):
+        self.client.force_login(crear_admin())
+        self.client.post('/suscripcion/', {'accion': 'plan', 'plan': 'gratis'})
+        self.assertEqual(Suscripcion.objects.get().plan, 'basico')
+
+    def test_muestra_el_uso_y_avisa_si_supera_el_limite(self):
+        admin = crear_admin()
+        crear_recepcion()
+        for i in range(2):
+            u = User.objects.create_user(f'vet{i}', password=CLAVE)
+            Perfil.objects.create(usuario=u, rol=Perfil.Rol.VETERINARIO)
+        self.client.force_login(admin)
+        r = self.client.get('/suscripcion/')
+        self.assertContains(r, '4 de 3')                       # Básico: hasta 3 funcionarios
+        self.assertContains(r, 'supera los límites de su plan')
+        Suscripcion.objects.get().cambiar_plan('plus')
+        r = self.client.get('/suscripcion/')
+        self.assertContains(r, '4 de 20')
+        self.assertContains(r, 'sin límite')
+        self.assertNotContains(r, 'supera los límites')
 
     def test_administracion_ve_el_estado_y_el_precio(self):
         self.client.force_login(crear_admin())

@@ -15,33 +15,8 @@ from django.shortcuts import redirect, render
 
 from mascotas.rut import formatear_rut, limpiar_rut, validar_rut
 
+from .datos_planes import PLANES
 from .models import DIAS_PRUEBA, SolicitudPlan
-
-# El orden es el de las tarjetas en la página.
-PLANES = {
-    'basico': {
-        'nombre': 'Básico',
-        'precio': 34990,
-        'para': 'Para clínicas pequeñas',
-        'incluye': ['Hasta 3 funcionarios', 'Hasta 1.000 dueños registrados',
-                    '2 GB de almacenamiento', 'Marca PreVet'],
-    },
-    'profesional': {
-        'nombre': 'Profesional',
-        'precio': 49990,
-        'para': 'Para clínicas medianas',
-        'incluye': ['Hasta 8 funcionarios', 'Hasta 5.000 dueños registrados',
-                    '10 GB de almacenamiento', 'Logo de la veterinaria'],
-        'destacado': True,
-    },
-    'plus': {
-        'nombre': 'Clínica Plus',
-        'precio': 69990,
-        'para': 'Para clínicas grandes y sucursales',
-        'incluye': ['Hasta 20 funcionarios', 'Dueños registrados ilimitados',
-                    '50 GB de almacenamiento', 'Logo y nombre de la veterinaria'],
-    },
-}
 
 # Contacto del equipo de PreVet (sección "Contacta con PreVet").
 WHATSAPP = '56933290847'

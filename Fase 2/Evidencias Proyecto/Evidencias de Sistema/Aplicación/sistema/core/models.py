@@ -7,6 +7,8 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
+from .datos_planes import OPCIONES_PLAN, PLANES
+
 PRECIO_MENSUAL = 34990
 DIAS_PRUEBA = 30
 DIAS_CONSERVACION = 90      # días que se guardan los datos después de vencer
@@ -33,7 +35,7 @@ class Suscripcion(models.Model):
         ACTIVA = 'activa', 'Activa'
         VENCIDA = 'vencida', 'Vencida'
 
-    plan = models.CharField(max_length=60, default='Plan PreVet mensual')
+    plan = models.CharField(max_length=20, choices=OPCIONES_PLAN, default='basico')
     precio_mensual = models.PositiveIntegerField(default=PRECIO_MENSUAL)
     inicio_prueba = models.DateField(default=timezone.localdate)
     dias_prueba = models.PositiveSmallIntegerField(default=DIAS_PRUEBA)
@@ -44,7 +46,18 @@ class Suscripcion(models.Model):
         verbose_name_plural = 'suscripción'
 
     def __str__(self):
-        return f'{self.plan} · {self.get_estado_display()}'
+        return f'{self.get_plan_display()} · {self.get_estado_display()}'
+
+    @property
+    def datos_plan(self):
+        """Precio, límites y lo que incluye el plan contratado (ver datos_planes.py)."""
+        return PLANES.get(self.plan, PLANES['basico'])
+
+    def cambiar_plan(self, plan):
+        """Pasa la clínica a otro plan. Desde el próximo pago se cobra el precio nuevo."""
+        self.plan = plan
+        self.precio_mensual = PLANES[plan]['precio']
+        self.save(update_fields=['plan', 'precio_mensual'])
 
     @property
     def fin_prueba(self):

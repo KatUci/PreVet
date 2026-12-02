@@ -189,6 +189,13 @@
             {% endif %}
             {% endif %}
 
+            {% if es_recepcion and not es_admin %}
+            <div class="sb-seccion">Clínica</div>
+            <a href="{% url 'suscripcion' %}" class="sb-link {% if seccion == 'suscripcion' %}activo{% endif %}">
+                <svg class="icono"><use href="#i-check"/></svg> Suscripción
+            </a>
+            {% endif %}
+
             {% if perms.citas.change_tipoatencion or perms.citas.change_horarioatencion or perms.mascotas.change_especie or perms.mascotas.change_etiqueta or perms.citas.change_plantillamensaje or perms.mascotas.importar_datos or perms.citas.change_pesosmodelo %}
             <div class="sb-seccion">Configuración</div>
             {% if perms.citas.change_tipoatencion %}
