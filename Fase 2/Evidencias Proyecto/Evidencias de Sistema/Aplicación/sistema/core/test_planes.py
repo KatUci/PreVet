@@ -28,8 +28,16 @@ class PaginaDePlanesTest(TestCase):
         self.assertContains(respuesta, 'Logo de la veterinaria')
         self.assertContains(respuesta, 'Logo y nombre de la veterinaria')
 
-    def test_el_boton_de_whatsapp_lleva_al_numero_del_equipo(self):
-        self.assertContains(self.client.get('/planes/'), 'https://wa.me/56933290847?text=')
+    def test_contacto_por_whatsapp_y_por_correo(self):
+        r = self.client.get('/planes/')
+        self.assertContains(r, 'https://wa.me/56933290847?text=')
+        # El mailto queda de respaldo; la ventana deja escribir aunque no haya app de correo configurada.
+        self.assertContains(r, 'data-correo="kat.mora@duocuc.cl"')
+        self.assertContains(r, 'data-correo="uc.madrid@duocuc.cl"')
+        self.assertContains(r, 'href="mailto:kat.mora@duocuc.cl?subject=Cotizaci%C3%B3n%20PreVet"')
+        for opcion in ('gmail', 'outlook', 'app', 'copiar'):
+            self.assertContains(r, f'data-opcion="{opcion}"')
+        self.assertContains(r, 'js/planes.js')
 
     def test_la_portada_enlaza_a_los_planes(self):
         self.assertContains(self.client.get('/'), 'href="/planes/"')

@@ -1,5 +1,5 @@
 {% extends 'core/_planes_base.html' %}
-{% load pesos %}
+{% load pesos estaticos %}
 {% block titulo %}Planes PreVet{% endblock %}
 {% block meta %}
     <meta name="description" content="Planes de PreVet para clínicas veterinarias: Básico, Profesional y Clínica Plus. {{ dias_prueba }} días gratis en todos los planes.">
@@ -56,7 +56,7 @@
             <div>
                 <h3>{{ persona.nombre }}</h3>
                 <p class="cargo">{{ persona.cargo }}</p>
-                <p><a href="mailto:{{ persona.correo }}">✉ {{ persona.correo }}</a></p>
+                <p><a href="mailto:{{ persona.correo }}?subject=Cotizaci%C3%B3n%20PreVet" data-correo="{{ persona.correo }}" data-nombre="{{ persona.nombre }}">✉ {{ persona.correo }}</a></p>
                 {% if persona.telefono %}<p>☎ {{ persona.telefono }}</p>{% endif %}
             </div>
         </article>
@@ -67,7 +67,30 @@
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>
             Contactar por WhatsApp
         </a>
-        <a class="boton boton-borde" href="mailto:{{ equipo.0.correo }}?subject=Cotizaci%C3%B3n%20PreVet">✉ Solicitar cotización por correo</a>
+        <a class="boton boton-borde" href="mailto:{{ equipo.0.correo }}?subject=Cotizaci%C3%B3n%20PreVet" data-correo="{{ equipo.0.correo }}" data-nombre="el equipo de PreVet">✉ Solicitar cotización por correo</a>
     </div>
 </section>
+
+{# Ventana para elegir con qué escribir: el enlace mailto solo funciona si el equipo tiene una app de correo configurada. #}
+<dialog class="ventana-correo" id="ventana-correo" aria-labelledby="titulo-correo">
+    <h2 id="titulo-correo">Escribir a <span data-nombre-destino>PreVet</span></h2>
+    <p class="para-quien">Correo: <strong data-correo-destino></strong></p>
+    <div class="opciones-correo">
+        <a class="opcion-correo" data-opcion="gmail" href="#" target="_blank" rel="noopener">
+            <span class="icono" aria-hidden="true">✉</span><span>Gmail<small>Se abre en el navegador</small></span>
+        </a>
+        <a class="opcion-correo" data-opcion="outlook" href="#" target="_blank" rel="noopener">
+            <span class="icono" aria-hidden="true">✉</span><span>Outlook o Hotmail<small>Se abre en el navegador</small></span>
+        </a>
+        <a class="opcion-correo" data-opcion="app" href="#">
+            <span class="icono" aria-hidden="true">✉</span><span>App de correo del equipo<small>Mail, Outlook u otra instalada</small></span>
+        </a>
+        <button type="button" class="opcion-correo" data-opcion="copiar">
+            <span class="icono" aria-hidden="true">⧉</span><span>Copiar el correo<small>Para pegarlo donde prefieras</small></span>
+        </button>
+    </div>
+    <p class="copiado" data-copiado aria-live="polite"></p>
+    <button type="button" class="boton boton-borde cerrar-correo" data-cerrar>Cerrar</button>
+</dialog>
+<script src="{% static_v 'js/planes.js' %}" defer></script>
 {% endblock %}
