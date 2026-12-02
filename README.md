@@ -10,7 +10,7 @@ Ingeniería en Informática
 
 ## El problema
 
-Las clínicas veterinarias pequeñas gestionan su agenda por WhatsApp, llamada telefónica e
+Muchas clínicas veterinarias gestionan su agenda por WhatsApp, llamada telefónica e
 Instagram. Cuando un tutor no llega a su hora, esa cita no se completó pero tampoco fue
 cancelada: queda registrada como pendiente para siempre. La clínica no puede medir cuántas
 horas pierde, ni cuándo, ni cuánto le cuesta.

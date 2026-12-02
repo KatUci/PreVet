@@ -1,0 +1,13 @@
+PreVet · Plan de pruebas funcionales · Ejecución complementaria (02-12-2026)
+Revisión técnica CP-79 · RNF-13 · Las pruebas automáticas siguen pasando
+Código del 02-12-2026 (commit 25878a1), base SQLite local de pruebas.
+
+  python manage.py test
+  Ran 470 tests in 131.515s
+  OK
+
+  Pruebas de la mejora posterior al Sprint 6:
+    core/test_planes.py        12 pruebas (página de planes, contratación en tres pasos, validación del RUT)
+    core/test_suscripcion.py   22 pruebas (acceso por rol, plan contratado, uso frente a los límites, cambio de plan)
+    core/test_marca.py         7 pruebas (logo y nombre según el plan, formato y tamaño del logo)
+  Total anterior: 446 pruebas (28-11-2026). Total actual: 470 pruebas, 0 fallas.
