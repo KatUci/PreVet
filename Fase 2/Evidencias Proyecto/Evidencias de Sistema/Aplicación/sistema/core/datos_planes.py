@@ -8,7 +8,7 @@ PLANES = {
     'basico': {
         'nombre': 'Básico',
         'precio': 34990,
-        'para': 'Para clínicas pequeñas',
+        'para': 'Para clínicas que están comenzando',
         'funcionarios': 3,
         'duenos': 1000,
         'almacenamiento': '2 GB',
@@ -19,7 +19,7 @@ PLANES = {
     'profesional': {
         'nombre': 'Profesional',
         'precio': 49990,
-        'para': 'Para clínicas medianas',
+        'para': 'Para clínicas en crecimiento',
         'funcionarios': 8,
         'duenos': 5000,
         'almacenamiento': '10 GB',
@@ -31,7 +31,7 @@ PLANES = {
     'plus': {
         'nombre': 'Clínica Plus',
         'precio': 69990,
-        'para': 'Para clínicas grandes y sucursales',
+        'para': 'Para clínicas con alto volumen o sucursales',
         'funcionarios': 20,
         'duenos': None,
         'almacenamiento': '50 GB',
