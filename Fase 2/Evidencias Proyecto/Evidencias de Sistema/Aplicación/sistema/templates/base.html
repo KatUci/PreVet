@@ -70,8 +70,13 @@
 
     <aside class="sidebar">
         <div class="sb-marca">
-            <div class="sb-marca-logo con-imagen"><img src="{% static 'img/prevet-icono.png' %}" alt=""></div>
+            {# Logo y nombre de la veterinaria si su plan lo permite (ver core/marca.py). #}
+            <div class="sb-marca-logo con-imagen"><img src="{% if marca.logo %}{{ marca.logo }}{% else %}{% static 'img/prevet-icono.png' %}{% endif %}" alt=""></div>
+            {% if marca.nombre %}
+            <div class="sb-marca-txt sb-marca-clinica">{{ marca.nombre }}<small>Funciona con PreVet</small></div>
+            {% else %}
             <div class="sb-marca-txt">Pre<span>Vet</span></div>
+            {% endif %}
         </div>
 
         <nav class="sb-nav">
@@ -266,8 +271,8 @@
                 <svg><use href="#i-menu"/></svg>
             </label>
             <div class="bm-marca">
-                <div class="bm-logo con-imagen"><img src="{% static 'img/prevet-icono.png' %}" alt=""></div>
-                <span class="bm-nombre">Pre<span>Vet</span></span>
+                <div class="bm-logo con-imagen"><img src="{% if marca.logo %}{{ marca.logo }}{% else %}{% static 'img/prevet-icono.png' %}{% endif %}" alt=""></div>
+                {% if marca.nombre %}<span class="bm-nombre">{{ marca.nombre }}</span>{% else %}<span class="bm-nombre">Pre<span>Vet</span></span>{% endif %}
             </div>
             <button type="button" class="btn-tema" id="botonTemaMovil" style="margin-left:auto"
                     aria-label="Cambiar entre modo claro y modo noche">

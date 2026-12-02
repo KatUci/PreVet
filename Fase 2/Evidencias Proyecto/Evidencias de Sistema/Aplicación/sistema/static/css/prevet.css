@@ -2433,3 +2433,7 @@ a.kpi { text-decoration: none; color: inherit; }
 .esquema-importante { margin-top: 1rem; padding: .9rem 1rem; border: 2px solid var(--acento); border-radius: 14px; }
 .esquema-importante p { margin: .4rem 0 0; }
 .esquema-casa { background: var(--acento-bg); padding: .6rem .8rem; border-radius: 10px; }
+
+/* Nombre de la veterinaria en el menú (plan Clínica Plus). */
+.sb-marca-clinica { font-size: 1rem; line-height: 1.2; letter-spacing: -.2px; display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.sb-marca-clinica small { font-size: .7rem; font-weight: 600; color: var(--gris); letter-spacing: 0; margin-top: 2px; }

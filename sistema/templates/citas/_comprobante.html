@@ -2,7 +2,7 @@
 <article class="card comprobante">
     <header class="comprobante-cab">
         <div>
-            <b>PreVet · Clínica veterinaria</b>
+            <b>{% if marca.nombre %}{{ marca.nombre }}{% else %}PreVet · Clínica veterinaria{% endif %}</b>
             <span>Comprobante de pago</span>
         </div>
         <div class="comprobante-num">N° {{ pago.numero }}</div>

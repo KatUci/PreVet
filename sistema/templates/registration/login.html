@@ -5,8 +5,13 @@
 
 {% block tarjeta %}
         <div class="marca">
+            {% if marca.logo %}
+            <img class="marca-imagen marca-clinica" src="{{ marca.logo }}" alt="{{ marca.nombre|default:'Logo de la veterinaria' }}">
+            {% else %}
             <img class="marca-imagen" src="{% static 'img/prevet-logo.png' %}" alt="PreVet Veterinaria">
+            {% endif %}
         </div>
+        {% if marca.nombre %}<h1 class="nombre-clinica">{{ marca.nombre }}</h1>{% endif %}
         <p class="frase">Porque cuidarlos empieza por estar ahí</p>
 
         <nav class="pestanas" aria-label="Acceso">
@@ -51,4 +56,5 @@
         </a>
 
         <div class="pie"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#huella"/></svg></div>
+        {% if marca.logo or marca.nombre %}<p class="funciona-con">Funciona con <b>PreVet</b></p>{% endif %}
 {% endblock %}

@@ -2,7 +2,7 @@ from django.templatetags.static import static
 from django.urls import path
 from django.views.generic import RedirectView
 
-from . import importar, planes, views
+from . import importar, marca, planes, views
 
 urlpatterns = [
     path('', views.inicio, name='inicio'),
@@ -21,6 +21,7 @@ urlpatterns = [
     path('riesgo/exportar/', views.riesgo_exportar, name='riesgo_exportar'),
     path('riesgo/evaluacion/', views.evaluacion_modelo, name='evaluacion_modelo'),
     path('suscripcion/', views.suscripcion, name='suscripcion'),
+    path('marca/logo/', marca.logo, name='logo_clinica'),
     path('importar/', importar.importar, name='importar'),
     path('importar/plantilla/<str:tipo>/', importar.plantilla, name='importar_plantilla'),
 ]

@@ -102,6 +102,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'usuarios.context_processors.usuario_actual',
                 'core.suscripcion.aviso_suscripcion',
+                'core.marca.marca_clinica',
             ],
         },
     },

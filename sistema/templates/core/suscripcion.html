@@ -27,6 +27,17 @@
 .plan-cambiar label { display:flex; flex-direction:column; gap:.3rem; font-size:.85rem; font-weight:600; }
 .plan-cambiar select { padding:.6rem .8rem; border-radius:10px; border:1px solid var(--borde); background:var(--panel); color:var(--texto); font:inherit; }
 .plan-comparar { font-size:.9rem; color:var(--acento); padding-bottom:.6rem; }
+.marca-form { display:grid; grid-template-columns:120px 1fr; gap:1.2rem; align-items:start; }
+.marca-vista { width:120px; height:120px; border-radius:16px; border:1px dashed var(--borde-fuerte); display:grid; place-items:center; background:var(--acento-bg); overflow:hidden; }
+.marca-vista img { width:100%; height:100%; object-fit:contain; padding:8px; }
+.marca-vista span { color:var(--gris); font-size:.85rem; }
+.marca-campos { display:grid; gap:.9rem; }
+.marca-campos label { display:flex; flex-direction:column; gap:.3rem; font-size:.85rem; font-weight:600; }
+.marca-campos input[type=text] { padding:.6rem .8rem; border-radius:10px; border:1px solid var(--borde); background:var(--panel); color:var(--texto); font:inherit; }
+.marca-campos small { font-weight:400; color:var(--gris); }
+.marca-quitar { margin-top:.6rem; }
+.marca-nota, .marca-bloqueada { margin:.8rem 0 0; font-size:.88rem; color:var(--gris); }
+@media (max-width:600px) { .marca-form { grid-template-columns:1fr; } }
 </style>
 {% with e=s.estado %}
 <div class="card plan-actual">
@@ -78,6 +89,49 @@
     </form>
     {% endif %}
 </div>
+
+{% if puede_gestionar %}
+<div class="card" id="personalizacion">
+    <div class="card-titulo"><h2>Personalización</h2></div>
+    {% if not s.permite_logo %}
+    <p class="marca-bloqueada">🔒 Con el plan Básico se ve la marca PreVet. El <b>logo</b> está disponible desde el plan Profesional, y el <b>logo y el nombre</b> con Clínica Plus.</p>
+    {% else %}
+    <form method="post" enctype="multipart/form-data" class="marca-form">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="marca">
+        <div class="marca-vista">
+            {% if marca.logo %}<img src="{{ marca.logo }}" alt="Logo de la veterinaria">{% else %}<span>Sin logo</span>{% endif %}
+        </div>
+        <div class="marca-campos">
+            <label>Logo de la veterinaria
+                <input type="file" name="logo" accept="image/png,image/jpeg,image/webp">
+                <small>{{ form_marca.logo.help_text }}</small>
+            </label>
+            <label>Nombre de la veterinaria
+                {% if s.permite_nombre %}
+                <input type="text" name="nombre_clinica" maxlength="60" value="{{ s.nombre_clinica }}" placeholder="Ej. Clínica Veterinaria Los Aromos">
+                <small>Se ve en el menú, en el inicio de sesión y en los comprobantes. Si queda vacío, se ve «PreVet».</small>
+                {% else %}
+                <input type="text" disabled placeholder="Disponible con Clínica Plus">
+                <small>🔒 El nombre propio está disponible con el plan Clínica Plus.</small>
+                {% endif %}
+            </label>
+            <div class="marca-botones">
+                <button type="submit" class="btn btn-primario">Guardar personalización</button>
+            </div>
+        </div>
+    </form>
+    {% if s.tiene_logo %}
+    <form method="post" class="marca-quitar">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="quitar_logo">
+        <button type="submit" class="btn btn-suave btn-chico">Quitar logo</button>
+    </form>
+    {% endif %}
+    <p class="marca-nota">PreVet es el nombre del software: en todos los planes se mantiene la frase «Funciona con PreVet».</p>
+    {% endif %}
+</div>
+{% endif %}
 <div class="metricas">
     <div class="metrica">
         <div class="metrica-ico {% if e == 'vencida' %}ico-ambar{% elif e == 'activa' %}ico-verde{% else %}ico-azul{% endif %}"><svg><use href="#i-check"/></svg></div>

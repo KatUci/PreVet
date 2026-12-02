@@ -14,6 +14,7 @@ from usuarios.models import Perfil
 from usuarios.permisos import es_administrador
 
 from .datos_planes import PLANES
+from .marca import MarcaForm, guardar_marca, quitar_logo
 from .models import PagoSuscripcion, Suscripcion
 
 
@@ -552,7 +553,24 @@ def suscripcion(request):
     if request.method == 'POST':
         if not puede_gestionar:
             raise PermissionDenied
-        if request.POST.get('accion') == 'plan':
+        accion = request.POST.get('accion')
+        if accion == 'marca':
+            form = MarcaForm(request.POST, request.FILES)
+            if form.is_valid():
+                cambios = guardar_marca(s, form)
+                if cambios:
+                    messages.success(request, f'Se guardó {" y ".join(cambios)} de la veterinaria.')
+                else:
+                    messages.info(request, 'No había cambios que guardar.')
+            else:
+                for errores in form.errors.values():
+                    messages.error(request, errores[0])
+            return redirect('suscripcion')
+        if accion == 'quitar_logo':
+            quitar_logo(s)
+            messages.success(request, 'Se quitó el logo: vuelve a verse el de PreVet.')
+            return redirect('suscripcion')
+        if accion == 'plan':
             plan = request.POST.get('plan')
             if plan not in PLANES:
                 messages.error(request, 'Elige uno de los planes.')
@@ -579,6 +597,7 @@ def suscripcion(request):
         'uso_funcionarios': _uso(funcionarios, plan['funcionarios']),
         'uso_duenos': _uso(Cliente.objects.filter(activo=True).count(), plan['duenos']),
         'puede_gestionar': puede_gestionar,
+        'form_marca': MarcaForm(initial={'nombre_clinica': s.nombre_clinica}),
         'pagos': s.pagos.select_related('registrado_por')[:24] if puede_gestionar else [],
         'medios': PagoSuscripcion.Medio.choices,
     })

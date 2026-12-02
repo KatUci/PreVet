@@ -41,6 +41,12 @@ class Suscripcion(models.Model):
     dias_prueba = models.PositiveSmallIntegerField(default=DIAS_PRUEBA)
     pagado_hasta = models.DateField(null=True, blank=True, help_text='Último día cubierto por los pagos.')
 
+    # Personalización según el plan: Profesional = logo; Clínica Plus = logo y nombre.
+    # El logo se guarda en la base (como las fotos de las mascotas), ya achicado.
+    nombre_clinica = models.CharField('nombre de la veterinaria', max_length=60, blank=True)
+    logo = models.BinaryField(null=True, blank=True, editable=False)
+    logo_version = models.PositiveIntegerField(default=0, editable=False)
+
     class Meta:
         verbose_name = 'suscripción'
         verbose_name_plural = 'suscripción'
@@ -52,6 +58,18 @@ class Suscripcion(models.Model):
     def datos_plan(self):
         """Precio, límites y lo que incluye el plan contratado (ver datos_planes.py)."""
         return PLANES.get(self.plan, PLANES['basico'])
+
+    @property
+    def permite_logo(self):
+        return self.plan in ('profesional', 'plus')
+
+    @property
+    def permite_nombre(self):
+        return self.plan == 'plus'
+
+    @property
+    def tiene_logo(self):
+        return self.logo_version > 0
 
     def cambiar_plan(self, plan):
         """Pasa la clínica a otro plan. Desde el próximo pago se cobra el precio nuevo."""

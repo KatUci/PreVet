@@ -20,7 +20,7 @@ PERMITIDAS = ('/login/', '/logout/', '/suscripcion/', '/admin/', '/planes/')
 def suscripcion_actual():
     # Si la tabla aún no existe (base sin migrar), el sistema funciona como siempre.
     try:
-        return Suscripcion.objects.first()
+        return Suscripcion.objects.defer('logo').first()
     except DatabaseError:
         return None
 

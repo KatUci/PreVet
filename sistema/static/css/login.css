@@ -269,3 +269,9 @@ body {
 }
 .enlace-planes:hover { border-color: var(--violeta); background: rgba(165, 148, 242, .2); }
 .enlace-planes b { color: var(--violeta); }
+
+/* Logo y nombre de la veterinaria (planes Profesional y Clínica Plus). */
+.marca-clinica { width: 140px; max-height: 140px; object-fit: contain; }
+.nombre-clinica { margin: 14px 0 0; font-size: 1.5rem; line-height: 1.2; }
+.funciona-con { margin-top: 10px; font-size: .78rem; color: var(--texto-suave); }
+.funciona-con b { color: var(--violeta); }
