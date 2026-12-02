@@ -1,0 +1,22 @@
+{% extends 'core/_planes_base.html' %}
+{% block titulo %}¡Bienvenido a PreVet!{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block menu %}<span class="seguro"><svg><use href="#i-candado"/></svg> Compra segura</span>{% endblock %}
+
+{% block contenido %}
+<section class="hoja hoja-centro">
+    <svg class="gran-check"><use href="#i-check"/></svg>
+    <h1>¡Bienvenido a PreVet!</h1>
+    <p class="indicacion">Tu solicitud de contratación ha sido recibida correctamente.</p>
+
+    <dl class="detalle">
+        <div><dt>Veterinaria</dt><dd>{{ solicitud.nombre_veterinaria }}</dd></div>
+        <div><dt>Plan contratado</dt><dd>{{ solicitud.get_plan_display }}</dd></div>
+        <div><dt>Estado</dt><dd><span class="estado">✓ {{ solicitud.get_estado_display }}</span></dd></div>
+        <div><dt>Prueba gratuita</dt><dd>{{ dias_prueba }} días</dd></div>
+    </dl>
+
+    <p class="indicacion">Nuestro equipo se pondrá en contacto contigo para finalizar la activación de tu cuenta.</p>
+    <a class="boton boton-ancho" href="/">Volver al inicio</a>
+</section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{# Encabezado de los pasos de contratación: título, "Paso N de 3" y la barra de avance. #}
+<div class="paso-cabecera">
+    <h1>{{ titulo }}</h1>
+    <span class="paso-chip">Paso {{ paso }} de 3</span>
+</div>
+<div class="avance" aria-hidden="true">
+    <span class="{% if paso >= 1 %}hecho{% endif %}"></span>
+    <span class="{% if paso >= 2 %}hecho{% endif %}"></span>
+    <span class="{% if paso >= 3 %}hecho{% endif %}"></span>
+</div>

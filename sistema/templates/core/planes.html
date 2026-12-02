@@ -1,0 +1,73 @@
+{% extends 'core/_planes_base.html' %}
+{% load pesos %}
+{% block titulo %}Planes PreVet{% endblock %}
+{% block meta %}
+    <meta name="description" content="Planes de PreVet para clínicas veterinarias: Básico, Profesional y Clínica Plus. {{ dias_prueba }} días gratis en todos los planes.">
+    <link rel="canonical" href="{{ request.build_absolute_uri }}">
+{% endblock %}
+
+{% block contenido %}
+<section class="portada-planes">
+    <h1>Planes PreVet</h1>
+    <p class="bajada">Elige el plan ideal para tu clínica veterinaria</p>
+    <p class="chip-gratis">🎁 {{ dias_prueba }} días gratis en todos los planes</p>
+</section>
+
+<section class="planes" aria-label="Planes">
+    {% for plan in planes %}
+    <article class="plan{% if plan.destacado %} plan-destacado{% endif %}">
+        {% if plan.destacado %}<span class="cinta">Más popular ★</span>{% endif %}
+        <header class="plan-cabecera">
+            <div class="plan-titulo">
+                <h2>{{ plan.nombre }}</h2>
+                <svg class="huella"><use href="#i-huella"/></svg>
+            </div>
+            <p class="precio">{{ plan.precio|pesos }} <small>/ mes</small></p>
+            <p class="para">{{ plan.para }}</p>
+        </header>
+        <ul class="incluye">
+            {% for item in plan.incluye %}
+            <li><svg><use href="#i-check"/></svg>{{ item }}</li>
+            {% endfor %}
+        </ul>
+        <a class="boton {% if not plan.destacado %}boton-borde{% endif %} boton-ancho"
+           href="{% url 'planes_contratar' plan.clave %}">Contratar plan</a>
+    </article>
+    {% endfor %}
+</section>
+<p class="nota">ⓘ Todos los planes mantienen los <b>{{ dias_prueba }} días gratis</b> y la frase “Funciona con PreVet”.</p>
+
+<section class="asesoria">
+    <svg class="huella huella-grande"><use href="#i-huella"/></svg>
+    <div>
+        <h2>¿No sabes qué plan elegir?</h2>
+        <p>Estamos aquí para ayudarte. Cuéntanos sobre tu veterinaria y te recomendaremos la mejor opción.</p>
+    </div>
+    <a class="boton" href="#contacto">Solicitar asesoría</a>
+</section>
+
+<section class="contacto" id="contacto">
+    <h2>Contacta con PreVet</h2>
+    <p class="bajada">Estamos aquí para ayudarte a elegir el mejor plan para tu veterinaria.</p>
+    <div class="equipo">
+        {% for persona in equipo %}
+        <article class="persona">
+            <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5z"/></svg></span>
+            <div>
+                <h3>{{ persona.nombre }}</h3>
+                <p class="cargo">{{ persona.cargo }}</p>
+                <p><a href="mailto:{{ persona.correo }}">✉ {{ persona.correo }}</a></p>
+                {% if persona.telefono %}<p>☎ {{ persona.telefono }}</p>{% endif %}
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    <div class="contacto-botones">
+        <a class="boton boton-whatsapp" href="{{ whatsapp }}" target="_blank" rel="noopener">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.4-.3z"/></svg>
+            Contactar por WhatsApp
+        </a>
+        <a class="boton boton-borde" href="mailto:{{ equipo.0.correo }}?subject=Cotizaci%C3%B3n%20PreVet">✉ Solicitar cotización por correo</a>
+    </div>
+</section>
+{% endblock %}

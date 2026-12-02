@@ -131,3 +131,45 @@ class PagoSuscripcion(models.Model):
 
     def __str__(self):
         return f'${self.monto:,} · {self.desde:%d-%m-%Y} al {self.hasta:%d-%m-%Y}'.replace(',', '.')
+
+
+class SolicitudPlan(models.Model):
+    """Una veterinaria que pidió contratar PreVet desde la página pública de planes.
+
+    No cobra nada: los primeros 30 días son gratis. El equipo de PreVet revisa la
+    solicitud en /admin/, se comunica con la veterinaria y activa su cuenta.
+    """
+
+    class Plan(models.TextChoices):
+        BASICO = 'basico', 'Básico'
+        PROFESIONAL = 'profesional', 'Profesional'
+        PLUS = 'plus', 'Clínica Plus'
+
+    class MedioPago(models.TextChoices):
+        TARJETA = 'tarjeta', 'Tarjeta de débito o crédito'
+        TRANSFERENCIA = 'transferencia', 'Transferencia bancaria'
+
+    class Estado(models.TextChoices):
+        RECIBIDA = 'recibida', 'Solicitud recibida'
+        CONTACTADA = 'contactada', 'Contactada'
+        ACTIVADA = 'activada', 'Cuenta activada'
+        DESCARTADA = 'descartada', 'Descartada'
+
+    plan = models.CharField(max_length=20, choices=Plan.choices)
+    precio_mensual = models.PositiveIntegerField(help_text='Precio del plan el día de la solicitud.')
+    nombre_veterinaria = models.CharField('nombre de la veterinaria', max_length=120)
+    responsable = models.CharField('nombre del responsable', max_length=120)
+    rut_empresa = models.CharField('RUT de la empresa', max_length=12)
+    correo = models.EmailField('correo electrónico')
+    telefono = models.CharField('teléfono', max_length=20)
+    medio_pago = models.CharField('medio de pago', max_length=20, choices=MedioPago.choices)
+    estado = models.CharField(max_length=20, choices=Estado.choices, default=Estado.RECIBIDA)
+    creada = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-creada']
+        verbose_name = 'solicitud de plan'
+        verbose_name_plural = 'solicitudes de planes'
+
+    def __str__(self):
+        return f'{self.nombre_veterinaria} · {self.get_plan_display()}'

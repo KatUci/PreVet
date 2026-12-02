@@ -490,11 +490,12 @@ def buscar(request):
 
 
 def robots(request):
-    """Le dice a Google qué puede revisar: solo la presentación y el registro."""
+    """Le dice a Google qué puede revisar: la presentación, los planes y el registro."""
 
     privadas = ['/admin/', '/citas/', '/mascotas/', '/clientes/', '/administracion/',
-                '/mi-prevet/', '/indicadores/', '/riesgo/', '/buscar/', '/importar/']
-    lineas = ['User-agent: *', 'Allow: /$', 'Allow: /registro/']
+                '/mi-prevet/', '/indicadores/', '/riesgo/', '/buscar/', '/importar/',
+                '/planes/contratar/', '/planes/bienvenida/']
+    lineas = ['User-agent: *', 'Allow: /$', 'Allow: /registro/', 'Allow: /planes/$']
     lineas += [f'Disallow: {p}' for p in privadas]
     lineas.append(f"Sitemap: {request.build_absolute_uri('/sitemap.xml')}")
     return HttpResponse('\n'.join(lineas) + '\n', content_type='text/plain')
@@ -504,8 +505,8 @@ def sitemap(request):
     """Lista de las páginas públicas, para que Google las encuentre."""
 
     # Fecha del último cambio de las páginas públicas: avisa a Google que las vuelva a revisar.
-    actualizada = '2026-11-30'
-    paginas = [request.build_absolute_uri('/'), request.build_absolute_uri('/registro/')]
+    actualizada = '2026-12-02'
+    paginas = [request.build_absolute_uri(p) for p in ('/', '/registro/', '/planes/')]
     urls = ''.join(f'<url><loc>{p}</loc><lastmod>{actualizada}</lastmod></url>' for p in paginas)
     xml = ('<?xml version="1.0" encoding="UTF-8"?>'
            f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>')

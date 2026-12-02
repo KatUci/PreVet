@@ -143,3 +143,10 @@ h3 { font-size: 1.1rem; margin-bottom: 6px; }
 .aviso-demo p { font-size: .93rem; color: var(--texto-suave); line-height: 1.5; }
 .aviso-demo b { color: var(--texto); }
 @media (max-width: 760px) { .accesos { grid-template-columns: 1fr; } }
+
+/* Enlace a la página de planes, en la cabecera. */
+.cabecera-derecha { display: flex; align-items: center; gap: 18px; }
+.enlace-planes { color: var(--texto); font-weight: 600; text-decoration: none; }
+.enlace-planes:hover { color: var(--violeta); }
+.bloque .acciones { margin-top: 20px; }
+#beneficios { scroll-margin-top: 16px; }

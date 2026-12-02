@@ -1,0 +1,45 @@
+{% extends 'core/_planes_base.html' %}
+{% load pesos %}
+{% block titulo %}Contratación PreVet{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block menu %}<span class="seguro"><svg><use href="#i-candado"/></svg> Compra segura</span>{% endblock %}
+
+{% block contenido %}
+<section class="hoja">
+    {% include 'core/_planes_paso.html' with titulo='Contratación PreVet' %}
+
+    <div class="subtitulo">
+        <span class="numero">1</span>
+        <div>
+            <h2>Datos de la veterinaria</h2>
+            <p>Información para crear la cuenta y configurar el servicio.</p>
+        </div>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="campos">
+            {% for campo in form %}
+            <div class="campo{% if campo.name == 'nombre_veterinaria' or campo.name == 'responsable' %} campo-ancho{% endif %}">
+                <label for="{{ campo.id_for_label }}">{{ campo.label }} *</label>
+                {{ campo }}
+                {% for error in campo.errors %}<p class="error">{{ error }}</p>{% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="resumen-plan">
+            <svg class="huella huella-grande"><use href="#i-huella"/></svg>
+            <div>
+                <small>Plan seleccionado</small>
+                <strong>{{ plan.nombre }}</strong>
+                <small>Prueba gratuita por {{ dias_prueba }} días</small>
+            </div>
+            <p class="precio">{{ plan.precio|pesos }}<small>/ mes</small></p>
+        </div>
+        <p class="cambiar"><a href="{% url 'planes' %}">Cambiar de plan</a></p>
+
+        <button class="boton boton-ancho" type="submit">Continuar al pago →</button>
+    </form>
+</section>
+{% endblock %}

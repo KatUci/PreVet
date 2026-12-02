@@ -1,0 +1,40 @@
+{% extends 'core/_planes_base.html' %}
+{% load pesos %}
+{% block titulo %}Método de pago{% endblock %}
+{% block meta %}<meta name="robots" content="noindex">{% endblock %}
+{% block menu %}<span class="seguro"><svg><use href="#i-candado"/></svg> Compra segura</span>{% endblock %}
+
+{% block contenido %}
+<section class="hoja">
+    {% include 'core/_planes_paso.html' with titulo='Método de pago' %}
+    <p class="indicacion">Selecciona cómo deseas pagar tu suscripción.</p>
+
+    <form method="post">
+        {% csrf_token %}
+        {% if error %}<p class="error">{{ error }}</p>{% endif %}
+        {% for valor, nombre in medios %}
+        <label class="medio">
+            <input type="radio" name="medio_pago" value="{{ valor }}" {% if valor == elegido %}checked{% endif %}>
+            <span class="medio-icono" aria-hidden="true">{% if valor == 'tarjeta' %}💳{% else %}🏦{% endif %}</span>
+            <span class="medio-texto">
+                <strong>{{ nombre }}{% if valor == 'tarjeta' %} <em class="recomendado">Recomendado</em>{% endif %}</strong>
+                <small>{% if valor == 'tarjeta' %}Pago mediante Webpay (Transbank).{% else %}Recibirás los datos para realizar la transferencia.{% endif %}</small>
+            </span>
+        </label>
+        {% endfor %}
+
+        <div class="resumen-pago">
+            <h2>Resumen de tu contratación</h2>
+            <p><span>Plan {{ plan.nombre }}</span><span>{{ plan.precio|pesos }}</span></p>
+            <p><span>Prueba gratuita</span><span class="verde">{{ dias_prueba }} días</span></p>
+            <p class="total"><span>Total hoy</span><span class="verde">$0</span></p>
+            <small>No se cobra nada hoy. El primer cobro es al terminar los {{ dias_prueba }} días gratis.</small>
+        </div>
+
+        <div class="botones-pie">
+            <a class="boton boton-borde" href="{% url 'planes_contratar' plan.clave %}">← Volver</a>
+            <button class="boton" type="submit">Confirmar contratación →</button>
+        </div>
+    </form>
+</section>
+{% endblock %}

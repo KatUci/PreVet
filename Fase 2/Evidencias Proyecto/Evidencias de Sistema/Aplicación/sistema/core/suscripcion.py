@@ -13,7 +13,8 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from .models import Suscripcion
 
 # Direcciones que siguen funcionando con la suscripción vencida.
-PERMITIDAS = ('/login/', '/logout/', '/suscripcion/', '/admin/')
+# /planes/ es la venta de PreVet a otras veterinarias: no depende de esta clínica.
+PERMITIDAS = ('/login/', '/logout/', '/suscripcion/', '/admin/', '/planes/')
 
 
 def suscripcion_actual():

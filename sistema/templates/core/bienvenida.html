@@ -30,7 +30,10 @@
 
     <header class="cabecera">
         <img class="logo" src="{% static 'img/prevet-logo.png' %}" alt="PreVet Veterinaria">
-        <a class="boton boton-chico" href="{% url 'login' %}">Iniciar sesión</a>
+        <div class="cabecera-derecha">
+            <a class="enlace-planes" href="{% url 'planes' %}">Planes</a>
+            <a class="boton boton-chico" href="{% url 'login' %}">Iniciar sesión</a>
+        </div>
     </header>
 
     <main>
@@ -71,7 +74,7 @@
         </section>
 
         {# ---------- Qué hace ---------- #}
-        <section class="bloque">
+        <section class="bloque" id="beneficios">
             <h2>Qué hace PreVet</h2>
             <div class="tarjetas">
                 <article class="tarjeta">
@@ -109,6 +112,15 @@
                 <li><span>2</span><div><h3>PreVet calcula el riesgo</h3><p>Con lo que ya sabe de ese tutor y de citas parecidas.</p></div></li>
                 <li><span>3</span><div><h3>La clínica actúa a tiempo</h3><p>Llama, refuerza el aviso u ofrece la hora a quien está en lista de espera.</p></div></li>
             </ol>
+        </section>
+
+        {# ---------- Planes ---------- #}
+        <section class="bloque">
+            <h2>Planes para cada clínica</h2>
+            <p class="texto">Básico desde $34.990 al mes, Profesional y Clínica Plus. Todos con 30 días gratis.</p>
+            <div class="acciones">
+                <a class="boton" href="{% url 'planes' %}">Ver planes</a>
+            </div>
         </section>
 
         {# ---------- Para quién ---------- #}
