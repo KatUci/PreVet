@@ -31,7 +31,7 @@ PLANES = {
     'plus': {
         'nombre': 'Clínica Plus',
         'precio': 69990,
-        'para': 'Para clínicas con alto volumen o sucursales',
+        'para': 'Para clínicas con alto volumen de atención',
         'funcionarios': 20,
         'duenos': None,
         'almacenamiento': '50 GB',
