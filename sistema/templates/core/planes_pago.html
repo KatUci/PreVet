@@ -18,7 +18,7 @@
             <span class="medio-icono" aria-hidden="true">{% if valor == 'tarjeta' %}💳{% else %}🏦{% endif %}</span>
             <span class="medio-texto">
                 <strong>{{ nombre }}{% if valor == 'tarjeta' %} <em class="recomendado">Recomendado</em>{% endif %}</strong>
-                <small>{% if valor == 'tarjeta' %}Pago mediante Webpay (Transbank).{% else %}Recibirás los datos para realizar la transferencia.{% endif %}</small>
+                <small>{% if valor == 'tarjeta' %}Al terminar la prueba te contactamos para el pago. El pago en línea con Webpay estará disponible pronto.{% else %}Recibirás los datos para realizar la transferencia.{% endif %}</small>
             </span>
         </label>
         {% endfor %}
